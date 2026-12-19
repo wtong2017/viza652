@@ -40,23 +40,26 @@ class SiteTest(unittest.TestCase):
 
     def test_source_access_and_schedule_caveat_are_visible(self):
         self.assertIn("private GitHub repository", self.page)
-        self.assertIn("conflicting grading figures", self.page)
-        self.assertIn("confirm current dates", self.page)
+        self.assertIn("Confirm changes with your instructor and Canvas", self.page)
 
     def test_reference_layout_sections_are_navigable(self):
-        for section in ("about", "topics", "schedule"):
+        for section in ("about", "schedule"):
             with self.subTest(section=section):
                 self.assertIn(section, self.site.ids)
                 self.assertIn(f"#{section}", self.site.links)
         self.assertNotIn('id="materials"', self.page)
+        self.assertNotIn('id="topics"', self.page)
+        self.assertNotIn('class="resources-section', self.page)
         self.assertNotIn('class="challenge-card"', self.page)
-        self.assertIn("Spring 2027 VIZA 652 calendar", self.page)
+        self.assertIn('<div class="section-kicker">THE COURSE</div>', self.page)
+        self.assertIn("Fall 2026 VIZA 652 calendar", self.page)
+        self.assertNotIn("Spring 2027", self.page)
         self.assertTrue((ROOT / "calendar.js").is_file())
 
     def test_course_wordmark_and_source_links_remain_available(self):
         self.assertRegex(self.page, r'class="wordmark-course">VIZA 652')
         self.assertIn("Texas A&amp;M University", self.page)
-        for path in ("VIZA_652.pdf", "Labs/Lab1", "LectureExample"):
+        for path in ("VIZA_652.pdf",):
             with self.subTest(path=path):
                 self.assertTrue(any(link.endswith(path) for link in self.site.links))
 

@@ -6,19 +6,19 @@ const { meetings, markers, calendarFile } = require("../calendar.js");
 
 test("meetings cover only instructional Tuesdays and Thursdays", () => {
   assert.equal(meetings.length, 28);
-  assert.equal(meetings[0], "2027-01-19");
-  assert.equal(meetings.at(-1), "2027-04-29");
+  assert.equal(meetings[0], "2026-08-25");
+  assert.equal(meetings.at(-1), "2026-12-03");
   assert.equal(new Set(meetings).size, meetings.length);
   for (const date of meetings) {
     assert.ok([2, 4].includes(new Date(`${date}T00:00:00Z`).getUTCDay()), date);
-    assert.ok(date >= "2027-01-19" && date <= "2027-05-04", date);
-    assert.ok(!(date >= "2027-03-15" && date <= "2027-03-19"), date);
-    assert.notEqual(date, "2027-05-04");
+    assert.ok(date >= "2026-08-24" && date <= "2026-12-03", date);
+    assert.notEqual(date, "2026-11-26");
+    assert.notEqual(date, "2026-12-01");
   }
-  for (const date of ["2027-03-11", "2027-03-23", "2027-04-29"]) {
+  for (const date of ["2026-11-24", "2026-12-03", "2026-09-08"]) {
     assert.ok(meetings.includes(date), date);
   }
-  assert.equal(markers.get("2027-05-04").kind, "redefined");
+  assert.equal(markers.get("2026-12-01").kind, "redefined");
 });
 
 test("download contains exactly the same meetings and Chicago local times", () => {
@@ -60,18 +60,18 @@ test("calendar navigation renders break and redefined days without meetings", ()
   const cell = key => elements["calendar-grid"].children[0].children
     .flatMap(row => row.children).find(item => item.dataset.date === key);
   assert.equal(previous.disabled, true);
-  assert.match(cell("2027-01-19").children.at(-1).textContent, /10:05–11:35/);
+  assert.match(cell("2026-08-25").children.at(-1).textContent, /10:05–11:35/);
   next.click();
   next.click();
-  assert.equal(elements["calendar-month"].textContent, "March 2027");
-  assert.match(cell("2027-03-16").children.at(-1).textContent, /Spring break/);
-  assert.equal(cell("2027-03-16").children.length, 2);
-  assert.match(cell("2027-03-23").children.at(-1).textContent, /2PKR 2R/);
   next.click();
+  assert.equal(elements["calendar-month"].textContent, "November 2026");
+  assert.match(cell("2026-11-26").children.at(-1).textContent, /Thanksgiving/);
+  assert.equal(cell("2026-11-26").children.length, 2);
+  assert.match(cell("2026-11-24").children.at(-1).textContent, /2PKR 2R/);
   next.click();
   assert.equal(next.disabled, true);
-  assert.match(cell("2027-05-04").children.at(-1).textContent, /Friday schedule/);
-  assert.equal(cell("2027-05-04").children.length, 2);
+  assert.match(cell("2026-12-01").children.at(-1).textContent, /Friday schedule/);
+  assert.equal(cell("2026-12-01").children.length, 2);
   previous.click();
-  assert.equal(elements["calendar-month"].textContent, "April 2027");
+  assert.equal(elements["calendar-month"].textContent, "November 2026");
 });

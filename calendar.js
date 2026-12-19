@@ -1,15 +1,15 @@
 (() => {
-  const firstDay = "2027-01-19";
-  const lastDay = "2027-05-04";
+  const firstDay = "2026-08-24";
+  const lastDay = "2026-12-03";
   const markers = new Map([
-    ["2027-01-18", { kind: "holiday", label: "Martin Luther King Jr. Day — no classes" }],
-    ["2027-01-19", { kind: "term", label: "First day of classes" }],
-    ...["15", "16", "17", "18", "19"].map(day => [
-      `2027-03-${day}`, { kind: "holiday", label: "Spring break — no classes" }
-    ]),
-    ["2027-03-26", { kind: "holiday", label: "Reading day — no classes" }],
-    ["2027-05-04", { kind: "redefined", label: "Last day of classes — Friday schedule" }],
-    ["2027-05-05", { kind: "holiday", label: "Reading day — no classes" }]
+    ["2026-08-24", { kind: "term", label: "First day of classes" }],
+    ["2026-09-07", { kind: "holiday", label: "Labor Day — no classes" }],
+    ["2026-11-25", { kind: "holiday", label: "Reading day — no classes" }],
+    ["2026-11-26", { kind: "holiday", label: "Thanksgiving — no classes" }],
+    ["2026-11-27", { kind: "holiday", label: "Thanksgiving — no classes" }],
+    ["2026-12-01", { kind: "redefined", label: "Redefined day — Friday schedule" }],
+    ["2026-12-03", { kind: "term", label: "Last day of classes" }],
+    ["2026-12-04", { kind: "holiday", label: "Reading day — no classes" }]
   ]);
   const dateFromKey = key => new Date(`${key}T00:00:00Z`);
   const dateKey = date => date.toISOString().slice(0, 10);
@@ -25,8 +25,8 @@
   function calendarFile(now = new Date()) {
     const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
     const lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VIZA 652//Spring 2027//EN",
-      "CALSCALE:GREGORIAN", "X-WR-CALNAME:VIZA 652 Spring 2027",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VIZA 652//Fall 2026//EN",
+      "CALSCALE:GREGORIAN", "X-WR-CALNAME:VIZA 652 Fall 2026",
       "BEGIN:VTIMEZONE", "TZID:America/Chicago",
       "BEGIN:DAYLIGHT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
       "TZOFFSETFROM:-0600", "TZOFFSETTO:-0500", "TZNAME:CDT", "END:DAYLIGHT",
@@ -56,11 +56,11 @@
   const previous = document.getElementById("calendar-previous");
   const next = document.getElementById("calendar-next");
   const meetingDates = new Set(meetings);
-  let month = 0;
+  let month = 7;
 
   function render() {
-    const first = new Date(Date.UTC(2027, month, 1));
-    const days = new Date(Date.UTC(2027, month + 1, 0)).getUTCDate();
+    const first = new Date(Date.UTC(2026, month, 1));
+    const days = new Date(Date.UTC(2026, month + 1, 0)).getUTCDate();
     const rows = document.createDocumentFragment();
     heading.textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
     for (let week = 0; week < Math.ceil((first.getUTCDay() + days) / 7); week++) {
@@ -72,7 +72,7 @@
           cell.className = "calendar-offterm";
           cell.setAttribute("aria-hidden", "true");
         } else {
-          const date = new Date(Date.UTC(2027, month, day));
+          const date = new Date(Date.UTC(2026, month, day));
           const key = dateKey(date);
           const marker = markers.get(key);
           cell.dataset.date = key;
@@ -100,17 +100,17 @@
       rows.append(row);
     }
     grid.replaceChildren(rows);
-    previous.disabled = month === 0;
-    next.disabled = month === 4;
+    previous.disabled = month === 7;
+    next.disabled = month === 11;
   }
 
-  previous.addEventListener("click", () => { if (month > 0) { month--; render(); } });
-  next.addEventListener("click", () => { if (month < 4) { month++; render(); } });
+  previous.addEventListener("click", () => { if (month > 7) { month--; render(); } });
+  next.addEventListener("click", () => { if (month < 11) { month++; render(); } });
   document.getElementById("calendar-download").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([calendarFile()], { type: "text/calendar;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "viza652-spring-2027.ics";
+    link.download = "viza652-fall-2026.ics";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
