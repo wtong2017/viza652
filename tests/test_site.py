@@ -59,6 +59,10 @@ class SiteTest(unittest.TestCase):
     def test_course_wordmark_and_source_links_remain_available(self):
         self.assertRegex(self.page, r'class="wordmark-course">VIZA 652')
         self.assertIn("Texas A&amp;M University", self.page)
+        self.assertIn("assets/favicon.svg", self.site.links)
+        favicon = (ROOT / "assets/favicon.svg").read_text(encoding="utf-8")
+        self.assertIn(">652</text>", favicon)
+        self.assertIn('fill="#500000"', favicon)
         for path in ("VIZA_652.pdf",):
             with self.subTest(path=path):
                 self.assertTrue(any(link.endswith(path) for link in self.site.links))
