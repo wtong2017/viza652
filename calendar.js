@@ -1,0 +1,118 @@
+(() => {
+  const firstDay = "2027-01-19";
+  const lastDay = "2027-05-04";
+  const markers = new Map([
+    ["2027-01-18", { kind: "holiday", label: "Martin Luther King Jr. Day — no classes" }],
+    ["2027-01-19", { kind: "term", label: "First day of classes" }],
+    ...["15", "16", "17", "18", "19"].map(day => [
+      `2027-03-${day}`, { kind: "holiday", label: "Spring break — no classes" }
+    ]),
+    ["2027-03-26", { kind: "holiday", label: "Reading day — no classes" }],
+    ["2027-05-04", { kind: "redefined", label: "Last day of classes — Friday schedule" }],
+    ["2027-05-05", { kind: "holiday", label: "Reading day — no classes" }]
+  ]);
+  const dateFromKey = key => new Date(`${key}T00:00:00Z`);
+  const dateKey = date => date.toISOString().slice(0, 10);
+  const meetings = [];
+  for (const date = dateFromKey(firstDay); date <= dateFromKey(lastDay); date.setUTCDate(date.getUTCDate() + 1)) {
+    const key = dateKey(date);
+    const marker = markers.get(key);
+    if ([2, 4].includes(date.getUTCDay()) && marker?.kind !== "holiday" && marker?.kind !== "redefined") {
+      meetings.push(key);
+    }
+  }
+
+  function calendarFile(now = new Date()) {
+    const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VIZA 652//Spring 2027//EN",
+      "CALSCALE:GREGORIAN", "X-WR-CALNAME:VIZA 652 Spring 2027",
+      "BEGIN:VTIMEZONE", "TZID:America/Chicago",
+      "BEGIN:DAYLIGHT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
+      "TZOFFSETFROM:-0600", "TZOFFSETTO:-0500", "TZNAME:CDT", "END:DAYLIGHT",
+      "BEGIN:STANDARD", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
+      "TZOFFSETFROM:-0500", "TZOFFSETTO:-0600", "TZNAME:CST", "END:STANDARD", "END:VTIMEZONE"
+    ];
+    for (const date of meetings) {
+      const day = date.replace(/-/g, "");
+      lines.push(
+        "BEGIN:VEVENT", `UID:viza652-${day}@wtong2017.github.io`, `DTSTAMP:${stamp}`,
+        `DTSTART;TZID=America/Chicago:${day}T100500`,
+        `DTEND;TZID=America/Chicago:${day}T113500`,
+        "SUMMARY:VIZA 652", "LOCATION:2PKR 2R", "END:VEVENT"
+      );
+    }
+    lines.push("END:VCALENDAR");
+    return `${lines.join("\r\n")}\r\n`;
+  }
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { meetings, markers, calendarFile };
+  }
+  if (typeof document === "undefined") return;
+
+  const grid = document.getElementById("calendar-grid");
+  const heading = document.getElementById("calendar-month");
+  const previous = document.getElementById("calendar-previous");
+  const next = document.getElementById("calendar-next");
+  const meetingDates = new Set(meetings);
+  let month = 0;
+
+  function render() {
+    const first = new Date(Date.UTC(2027, month, 1));
+    const days = new Date(Date.UTC(2027, month + 1, 0)).getUTCDate();
+    const rows = document.createDocumentFragment();
+    heading.textContent = first.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    for (let week = 0; week < Math.ceil((first.getUTCDay() + days) / 7); week++) {
+      const row = document.createElement("tr");
+      for (let weekday = 0; weekday < 7; weekday++) {
+        const day = week * 7 + weekday - first.getUTCDay() + 1;
+        const cell = document.createElement("td");
+        if (day < 1 || day > days) {
+          cell.className = "calendar-offterm";
+          cell.setAttribute("aria-hidden", "true");
+        } else {
+          const date = new Date(Date.UTC(2027, month, day));
+          const key = dateKey(date);
+          const marker = markers.get(key);
+          cell.dataset.date = key;
+          if (key < firstDay || key > lastDay) cell.classList.add("calendar-offterm");
+          const time = document.createElement("time");
+          time.dateTime = key;
+          time.className = "calendar-day";
+          time.textContent = String(day);
+          cell.append(time);
+          if (marker) {
+            const label = document.createElement("span");
+            label.className = `calendar-marker calendar-marker-${marker.kind}`;
+            label.textContent = marker.label;
+            cell.append(label);
+          }
+          if (meetingDates.has(key)) {
+            const event = document.createElement("span");
+            event.className = "calendar-event";
+            event.textContent = "VIZA 652 · 10:05–11:35 a.m. · 2PKR 2R";
+            cell.append(event);
+          }
+        }
+        row.append(cell);
+      }
+      rows.append(row);
+    }
+    grid.replaceChildren(rows);
+    previous.disabled = month === 0;
+    next.disabled = month === 4;
+  }
+
+  previous.addEventListener("click", () => { if (month > 0) { month--; render(); } });
+  next.addEventListener("click", () => { if (month < 4) { month++; render(); } });
+  document.getElementById("calendar-download").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([calendarFile()], { type: "text/calendar;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "viza652-spring-2027.ics";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  render();
+})();

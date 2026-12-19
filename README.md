@@ -11,9 +11,13 @@ The wordmark is text, not an official university logo.
 
 Open `index.html` in a browser, or serve this directory with
 `python3 -m http.server 8000` and visit `http://localhost:8000`.
-No build step or dependencies are required. Run the link and structure checks with
-`python3 -m unittest discover -s tests`. The learning path groups topics from
-the source syllabus rather than presenting its dates as a current calendar.
+No build step or dependencies are required. Run `python3 -m unittest discover -s tests`
+and `node --test tests/test_calendar.cjs` for the structure and calendar checks.
+The learning path groups topics from the source syllabus; the separate Spring 2027
+calendar uses the supplied Tuesday/Thursday meeting time and the linked College
+Station Registrar dates. It excludes spring break and the May 4 Friday redefined
+day. Check the Registrar calendar for updates before reusing this schedule; the
+downloaded calendar does not automatically sync changes.
 
 The materials repository is private; its syllabus, challenge, lab, and example
 links require a GitHub account with access. The syllabus contains conflicting

@@ -38,28 +38,20 @@ class SiteTest(unittest.TestCase):
                 elif not urlparse(link).scheme:
                     self.assertTrue((ROOT / link).is_file())
 
-    def test_all_challenge_folders_are_linked(self):
-        paths = {
-            int(match.group(1))
-            for link in self.site.links
-            if (match := re.fullmatch(
-                r"https://github\.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge(\d+)",
-                link,
-            ))
-        }
-        self.assertEqual(paths, set(range(1, 11)))
-
     def test_source_access_and_schedule_caveat_are_visible(self):
         self.assertIn("private GitHub repository", self.page)
         self.assertIn("conflicting grading figures", self.page)
         self.assertIn("confirm current dates", self.page)
 
     def test_reference_layout_sections_are_navigable(self):
-        for section in ("about", "topics", "materials"):
+        for section in ("about", "topics", "schedule"):
             with self.subTest(section=section):
                 self.assertIn(section, self.site.ids)
                 self.assertIn(f"#{section}", self.site.links)
-        self.assertIn("not current meeting dates or deadlines", self.page)
+        self.assertNotIn('id="materials"', self.page)
+        self.assertNotIn('class="challenge-card"', self.page)
+        self.assertIn("Spring 2027 VIZA 652 calendar", self.page)
+        self.assertTrue((ROOT / "calendar.js").is_file())
 
     def test_course_wordmark_and_source_links_remain_available(self):
         self.assertRegex(self.page, r'class="wordmark-course">VIZA 652')

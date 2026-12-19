@@ -20,7 +20,7 @@
       <span class="wordmark-course">VIZA 652<small>Computing for Visualization I</small></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="#about">Course</a><a href="#topics">Topics</a><a href="#materials">Materials</a>
+      <a href="#about">Course</a><a href="#topics">Topics</a><a href="#schedule">Schedule</a>
     </nav>
   </header>
 
@@ -69,30 +69,39 @@
       <p class="topics-note">The syllabus lists three lab practicals; the source repository currently contains materials for Lab 1.</p>
     </section>
 
-    <section id="materials" class="materials-section section" aria-labelledby="materials-title">
+    <section id="schedule" class="schedule-section section" aria-labelledby="schedule-title">
       <div class="section-heading">
-        <div><div class="section-kicker"><span>03</span> Coursework</div><h2 id="materials-title">Learn by<br><em>making.</em></h2></div>
-        <p>Open each challenge folder for its assignment and supporting files. Materials links require access to the private GitHub repository.</p>
+        <div><div class="section-kicker"><span>03</span> Spring 2027 calendar</div><h2 id="schedule-title">Class<br><em>meetings.</em></h2></div>
+        <p>VIZA 652 meets Tuesday and Thursday, 10:05–11:35 a.m., in 2PKR 2R.</p>
       </div>
-      <div class="challenge-grid">
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge1"><span>Challenge 01 <b aria-hidden="true">↗</b></span><strong>Sort squares</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge2"><span>Challenge 02 <b aria-hidden="true">↗</b></span><strong>Regular polygons</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge3"><span>Challenge 03 <b aria-hidden="true">↗</b></span><strong>Procedural transforms</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge4"><span>Challenge 04 <b aria-hidden="true">↗</b></span><strong>Drawing application</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge5"><span>Challenge 05 <b aria-hidden="true">↗</b></span><strong>Planets</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge6"><span>Challenge 06 <b aria-hidden="true">↗</b></span><strong>Blobbies</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge7"><span>Challenge 07 <b aria-hidden="true">↗</b></span><strong>Bézier curves</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge8"><span>Challenge 08 <b aria-hidden="true">↗</b></span><strong>Animated procedural shapes</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge9"><span>Challenge 09 <b aria-hidden="true">↗</b></span><strong>RGB–HSV conversion</strong><small>View materials →</small></a>
-        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge10"><span>Challenge 10 <b aria-hidden="true">↗</b></span><strong>Convolutional image filters</strong><small>View materials →</small></a>
+      <p class="calendar-caption" id="calendar-caption">Meetings follow the supplied weekly schedule and the College Station Registrar calendar. Confirm changes with your instructor and Canvas.</p>
+      <div class="calendar-tools">
+        <div class="calendar-controls" aria-label="Calendar navigation">
+          <button class="calendar-control" id="calendar-previous" type="button" aria-label="Previous month">←</button>
+          <h3 class="calendar-month" id="calendar-month" aria-live="polite" aria-atomic="true">January 2027</h3>
+          <button class="calendar-control" id="calendar-next" type="button" aria-label="Next month">→</button>
+        </div>
+        <button class="calendar-download" id="calendar-download" type="button">Download calendar (.ics)</button>
       </div>
+      <div class="calendar-legend"><span><i class="legend-class" aria-hidden="true"></i>Class meeting</span><span><i class="legend-holiday" aria-hidden="true"></i>No classes</span><span><i class="legend-redefined" aria-hidden="true"></i>Redefined day</span></div>
+      <div class="calendar-scroll" role="region" aria-label="Scrollable course calendar" tabindex="0">
+        <table class="calendar-table" aria-label="Spring 2027 VIZA 652 calendar" aria-describedby="calendar-caption">
+          <thead><tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr></thead>
+          <tbody id="calendar-grid"><tr><td class="calendar-loading" colspan="7">Loading calendar…</td></tr></tbody>
+        </table>
+      </div>
+      <noscript><p class="calendar-source">Enable JavaScript to browse or download the calendar. Classes meet Tuesday and Thursday, 10:05–11:35 a.m. in 2PKR 2R, from January 19 through May 4, except March 16 and 18 (spring break) and May 4 (Friday schedule).</p></noscript>
+      <p class="calendar-source">Meeting time and location were supplied for this course. Dates and exceptions follow the College Station Registrar: <a href="https://calendar.tamu.edu/registrar/event/372346-first-day-of-classes">first day</a>, <a href="https://calendar.tamu.edu/registrar/event/372349-martin-luther-king-jr-day-no-classes">Martin Luther King Jr. Day</a>, <a href="https://calendar.tamu.edu/registrar/event/372355-spring-break-no-classes">spring break</a>, <a href="https://calendar.tamu.edu/registrar/event/372359-reading-day-no-classes">March reading day</a>, <a href="https://calendar.tamu.edu/registrar/event/372366-last-day-of-classes-spring-2027">last day</a>, <a href="https://calendar.tamu.edu/registrar/event/372368-spring-redefined-day-students-attend-friday-classes-n">May 4 redefined day</a>, and <a href="https://calendar.tamu.edu/registrar/event/372370-reading-day-no-classes">May reading day</a>. See the <a href="https://calendar.tamu.edu/registrar/">Registrar calendar</a> for updates.</p>
+    </section>
+    <section class="resources-section section" aria-labelledby="resources-title">
       <div class="resource-panel">
-        <div><p class="catalog-label">More resources</p><h3>Continue exploring.</h3><p>Access lab materials, lecture examples, and Python references.</p></div>
-        <div class="resource-links"><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Labs/Lab1">Lab 1 ↗</a><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/LectureExample">Lecture examples ↗</a><a href="https://www.python.org/">Python.org ↗</a><a href="https://www.w3schools.com/python/">Python tutorial ↗</a><a href="https://github.com/wtong2017/VIZA652-materials">All course materials ↗</a></div>
+        <div><p class="catalog-label">Resources</p><h3 id="resources-title">Continue exploring.</h3><p>Materials links require access to the private GitHub repository.</p></div>
+        <div class="resource-links"><a href="https://github.com/wtong2017/VIZA652-materials/blob/main/VIZA_652.pdf">Syllabus ↗</a><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Labs/Lab1">Lab 1 ↗</a><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/LectureExample">Lecture examples ↗</a><a href="https://www.python.org/">Python.org ↗</a><a href="https://www.w3schools.com/python/">Python tutorial ↗</a><a href="https://github.com/wtong2017/VIZA652-materials">All course materials ↗</a></div>
       </div>
       <p class="policy-note">The source syllabus contains conflicting grading figures. Check with your instructor and Canvas for current grading and submission details.</p>
     </section>
   </main>
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
+  <script src="calendar.js" defer></script>
 </body>
 </html>
