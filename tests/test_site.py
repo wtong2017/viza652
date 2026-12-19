@@ -54,6 +54,12 @@ class SiteTest(unittest.TestCase):
         self.assertIn("conflicting grading figures", self.page)
         self.assertIn("confirm current dates", self.page)
 
+    def test_course_wordmark_and_source_links_remain_available(self):
+        self.assertIn('class="course-wordmark">VIZA 652', self.page)
+        for path in ("VIZA_652.pdf", "Labs/Lab1", "LectureExample"):
+            with self.subTest(path=path):
+                self.assertTrue(any(link.endswith(path) for link in self.site.links))
+
 
 if __name__ == "__main__":
     unittest.main()

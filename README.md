@@ -2,6 +2,9 @@
 
 A static course guide for Computing for Visualization I, based on the syllabus and
 materials in [VIZA652-materials](https://github.com/wtong2017/VIZA652-materials).
+The visual theme uses Aggie Maroon and white, with neutral web colors from
+[Texas A&M's branding guidance](https://marcomm.tamu.edu/creative-platform/visual-style/web-branding/).
+The course wordmark is text, not an official university logo.
 
 ## Run locally
 
