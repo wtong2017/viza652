@@ -3,106 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A course guide to VIZA 652: Computing for Visualization I.">
-  <title>VIZA 652 | Computing for Visualization I</title>
+  <meta name="theme-color" content="#500000">
+  <meta name="description" content="VIZA 652 Computing for Visualization I: course overview, topics, and materials.">
+  <title>VIZA 652 Computing for Visualization I | Texas A&amp;M University</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&family=Open+Sans:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="top">
-    <a class="course-wordmark" href="#top" aria-label="VIZA 652 home">VIZA 652</a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#work">Coursework</a>
-      <a href="#about">About</a>
-      <a href="#skills">Topics</a>
-      <a href="#resources">Resources</a>
+    <a class="wordmark" href="#top" aria-label="Texas A&amp;M University, VIZA 652 home">
+      <span class="wordmark-university">Texas A&amp;M<br>University</span>
+      <span class="wordmark-divider" aria-hidden="true"></span>
+      <span class="wordmark-course">VIZA 652<small>Computing for Visualization I</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#about">Course</a><a href="#topics">Topics</a><a href="#materials">Materials</a>
     </nav>
-    <a class="cta" href="https://github.com/wtong2017/VIZA652-materials/blob/main/VIZA_652.pdf">View syllabus <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-content">
-        <p class="eyebrow">Computing for Visualization I</p>
-        <h1 id="hero-title">Make ideas move.</h1>
-        <p class="lede">Learn to think in code, explore the mathematics of graphics, and bring visual ideas to life.</p>
-        <div class="actions">
-          <a class="button primary" href="#work">Explore coursework <span aria-hidden="true">→</span></a>
-          <a class="button ghost" href="#about">Course overview</a>
-        </div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> VIZA 652 <span class="eyebrow-divider">/</span> Computing for Visualization I</p>
+        <h1 id="hero-title">Make ideas<br><span>move.</span></h1>
+        <p class="hero-lede">Learn to think in code, explore the mathematics of graphics, and bring visual ideas to life.</p>
       </div>
-      <aside class="hero-card">
-        <p class="stat-label">In this course</p>
-        <div class="stat"><strong>10</strong><span>programming challenges</span></div>
-        <p>Explore Python, graphics, geometry, animation, and image processing through hands-on work.</p>
-        <p class="hero-note">3 credit hours (2–2) · 3 lab practicals in the syllabus</p>
-      </aside>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-art-label"><span>01</span> A canvas for computation</div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+        <div class="orb orb-one"></div><div class="orb orb-two"></div><div class="orb orb-three"></div><div class="orb orb-four"></div>
+        <div class="hero-art-caption">Code → geometry → graphics</div>
+      </div>
     </section>
 
-    <section class="section" id="work">
+    <section id="about" class="course-intro section">
+      <div class="section-kicker"><span>01</span> The course</div>
+      <div class="course-intro-body">
+        <h2>Code is another way<br>to <em>see the world.</em></h2>
+        <div class="course-intro-text">
+          <p class="catalog-label">Course description</p>
+          <p class="course-description">An introduction to computing and the mathematics of computer graphics for graduate Visualization students, with hands-on programming, problem solving, debugging, and introductory scripting for animation.</p>
+          <p class="description-source">Based on the <a href="https://github.com/wtong2017/VIZA652-materials/blob/main/VIZA_652.pdf">VIZA 652 syllabus <span aria-hidden="true">↗</span></a>.</p>
+          <p>Build programming and debugging skills through 2D graphics, mathematics, animation, and image processing.</p>
+        </div>
+      </div>
+      <div class="topic-strip" aria-label="Course topics"><span>Python</span><span>2D graphics</span><span>Vectors &amp; matrices</span><span>Transforms</span><span>Animation</span><span>Image processing</span><span>Maya scripting</span></div>
+    </section>
+
+    <section id="topics" class="topics-section section" aria-labelledby="topics-title">
       <div class="section-heading">
-        <p class="eyebrow">Coursework</p>
-        <h2>Programming challenges</h2>
-        <p class="lede">Turn concepts into something you can see. Open each folder for the source assignment and supporting files.</p>
+        <div><div class="section-kicker"><span>02</span> Learning path</div><h2 id="topics-title">Lecture &amp; lab<br><em>topics.</em></h2></div>
+        <p>Explore the sequence of lectures and practical work in the source syllabus, from Python foundations to image processing and 3D scripting.</p>
       </div>
-      <div class="grid">
-        <article class="card"><span class="tag">Challenge 01</span><h3>Sort squares</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge1">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Sort squares</span></a></article>
-        <article class="card"><span class="tag">Challenge 02</span><h3>Regular polygons</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge2">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Regular polygons</span></a></article>
-        <article class="card"><span class="tag">Challenge 03</span><h3>Procedural transforms</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge3">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Procedural transforms</span></a></article>
-        <article class="card"><span class="tag">Challenge 04</span><h3>Drawing application</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge4">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Drawing application</span></a></article>
-        <article class="card"><span class="tag">Challenge 05</span><h3>Planets</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge5">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Planets</span></a></article>
-        <article class="card"><span class="tag">Challenge 06</span><h3>Blobbies</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge6">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Blobbies</span></a></article>
-        <article class="card"><span class="tag">Challenge 07</span><h3>Bézier curves</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge7">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Bézier curves</span></a></article>
-        <article class="card"><span class="tag">Challenge 08</span><h3>Animated procedural shapes</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge8">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Animated procedural shapes</span></a></article>
-        <article class="card"><span class="tag">Challenge 09</span><h3>RGB–HSV conversion</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge9">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for RGB–HSV conversion</span></a></article>
-        <article class="card"><span class="tag">Challenge 10</span><h3>Convolutional image filters</h3><a class="inline-link" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge10">View materials <span aria-hidden="true">→</span><span class="visually-hidden"> for Convolutional image filters</span></a></article>
+      <p class="topics-caption">The source syllabus may reflect a past schedule. These are topic groups, not current meeting dates or deadlines; confirm current dates and policies with your instructor and Canvas.</p>
+      <div class="topic-grid">
+        <article class="topic-card"><p class="topic-label">01 / Foundations</p><h3>Python &amp; geometry</h3><p>Python and Processing, coordinates, points, vectors, and trigonometry.</p><span>Challenges 1–2</span></article>
+        <article class="topic-card"><p class="topic-label">02 / Space</p><h3>Transforms &amp; interaction</h3><p>Affine transformations, matrices, interactive graphics, and 3D projections.</p><span>Challenge 3 · Lab 1 · Challenges 4–5</span></article>
+        <article class="topic-card"><p class="topic-label">03 / Form</p><h3>Curves &amp; animation</h3><p>Parametric and implicit functions, curves, interpolation, and procedural animation.</p><span>Challenges 6–8</span></article>
+        <article class="topic-card"><p class="topic-label">04 / Image</p><h3>Color &amp; pixels</h3><p>Color, raster and vector graphics, image composition, filtering, and convolution.</p><span>Challenge 9 · Lab 2 · Challenge 10</span></article>
+        <article class="topic-card"><p class="topic-label">05 / Scripting</p><h3>Review &amp; Maya</h3><p>Review course concepts and explore scripting in a professional animation package.</p><span>Lab 3</span></article>
       </div>
-      <p class="access-note">Materials links require access to the private GitHub repository.</p>
+      <p class="topics-note">The syllabus lists three lab practicals; the source repository currently contains materials for Lab 1.</p>
     </section>
 
-    <section class="section section-split" id="about">
-      <div>
-        <p class="eyebrow">About</p>
-        <h2>Code as a creative material</h2>
-        <p class="lede">A hands-on introduction to the computing and mathematical concepts behind computer graphics for graduate students in Visualization.</p>
+    <section id="materials" class="materials-section section" aria-labelledby="materials-title">
+      <div class="section-heading">
+        <div><div class="section-kicker"><span>03</span> Coursework</div><h2 id="materials-title">Learn by<br><em>making.</em></h2></div>
+        <p>Open each challenge folder for its assignment and supporting files. Materials links require access to the private GitHub repository.</p>
       </div>
-      <div class="about-list">
-        <article class="about-item"><h3>Foundations</h3><p>Build programming and debugging skills with Python and 2D graphics.</p></article>
-        <article class="about-item"><h3>Space &amp; form</h3><p>Work with coordinates, points, vectors, trigonometry, and transformations.</p></article>
-        <article class="about-item"><h3>Motion &amp; image</h3><p>Explore curves, procedural generation, animation, color, and image filtering.</p></article>
+      <div class="challenge-grid">
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge1"><span>Challenge 01 <b aria-hidden="true">↗</b></span><strong>Sort squares</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge2"><span>Challenge 02 <b aria-hidden="true">↗</b></span><strong>Regular polygons</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge3"><span>Challenge 03 <b aria-hidden="true">↗</b></span><strong>Procedural transforms</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge4"><span>Challenge 04 <b aria-hidden="true">↗</b></span><strong>Drawing application</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge5"><span>Challenge 05 <b aria-hidden="true">↗</b></span><strong>Planets</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge6"><span>Challenge 06 <b aria-hidden="true">↗</b></span><strong>Blobbies</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge7"><span>Challenge 07 <b aria-hidden="true">↗</b></span><strong>Bézier curves</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge8"><span>Challenge 08 <b aria-hidden="true">↗</b></span><strong>Animated procedural shapes</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge9"><span>Challenge 09 <b aria-hidden="true">↗</b></span><strong>RGB–HSV conversion</strong><small>View materials →</small></a>
+        <a class="challenge-card" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge10"><span>Challenge 10 <b aria-hidden="true">↗</b></span><strong>Convolutional image filters</strong><small>View materials →</small></a>
       </div>
-    </section>
-
-    <section class="section" id="skills">
-      <div class="section-heading"><p class="eyebrow">Tools &amp; topics</p><h2>Build your toolkit</h2></div>
-      <div class="pill-row"><span class="pill">Python</span><span class="pill">Processing</span><span class="pill">2D graphics</span><span class="pill">Vectors &amp; matrices</span><span class="pill">Transformations</span><span class="pill">Animation</span><span class="pill">Image processing</span><span class="pill">Maya scripting</span></div>
-    </section>
-
-    <section class="section contact" id="resources">
-      <div>
-        <p class="eyebrow">Resources</p>
-        <h2>Keep exploring</h2>
-        <p class="lede">The syllabus includes practicals on vector and matrix classes, image processing, and Maya scripting. Lab 1 materials and lecture examples are available in the source repository.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/wtong2017/VIZA652-materials/tree/main/Labs/Lab1">Explore Lab 1 <span aria-hidden="true">↗</span></a>
-          <a class="button ghost" href="https://github.com/wtong2017/VIZA652-materials/tree/main/LectureExample">Lecture examples <span aria-hidden="true">↗</span></a>
-        </div>
-        <p class="resource-links"><a href="https://www.python.org/">Python.org</a> <span aria-hidden="true">·</span> <a href="https://www.w3schools.com/python/">Python tutorial</a> <span aria-hidden="true">·</span> <a href="https://github.com/wtong2017/VIZA652-materials">All course materials</a></p>
+      <div class="resource-panel">
+        <div><p class="catalog-label">More resources</p><h3>Continue exploring.</h3><p>Access lab materials, lecture examples, and Python references.</p></div>
+        <div class="resource-links"><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Labs/Lab1">Lab 1 ↗</a><a href="https://github.com/wtong2017/VIZA652-materials/tree/main/LectureExample">Lecture examples ↗</a><a href="https://www.python.org/">Python.org ↗</a><a href="https://www.w3schools.com/python/">Python tutorial ↗</a><a href="https://github.com/wtong2017/VIZA652-materials">All course materials ↗</a></div>
       </div>
-      <aside class="contact-card">
-        <p class="stat-label">Next steps</p>
-        <ul>
-          <li>Review the <a href="https://github.com/wtong2017/VIZA652-materials/blob/main/VIZA_652.pdf">course syllabus</a> and source materials.</li>
-          <li>Check Canvas and your instructor for current dates, grading, submission details, and contact information.</li>
-          <li>Ask your instructor for practical materials beyond Lab 1.</li>
-        </ul>
-        <p class="notice">The source syllabus has conflicting grading figures and may reflect a past schedule; confirm current dates and policies with your instructor.</p>
-      </aside>
+      <p class="policy-note">The source syllabus contains conflicting grading figures. Check with your instructor and Canvas for current grading and submission details.</p>
     </section>
   </main>
-  <footer class="site-footer"><span>VIZA 652 — Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
+  <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
 </body>
 </html>

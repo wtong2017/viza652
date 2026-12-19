@@ -55,14 +55,15 @@ class SiteTest(unittest.TestCase):
         self.assertIn("confirm current dates", self.page)
 
     def test_reference_layout_sections_are_navigable(self):
-        for section in ("work", "about", "skills", "resources"):
+        for section in ("about", "topics", "materials"):
             with self.subTest(section=section):
                 self.assertIn(section, self.site.ids)
                 self.assertIn(f"#{section}", self.site.links)
-        self.assertIn("Next steps", self.page)
+        self.assertIn("not current meeting dates or deadlines", self.page)
 
     def test_course_wordmark_and_source_links_remain_available(self):
-        self.assertRegex(self.page, r'class="course-wordmark"[^>]*>VIZA 652</a>')
+        self.assertRegex(self.page, r'class="wordmark-course">VIZA 652')
+        self.assertIn("Texas A&amp;M University", self.page)
         for path in ("VIZA_652.pdf", "Labs/Lab1", "LectureExample"):
             with self.subTest(path=path):
                 self.assertTrue(any(link.endswith(path) for link in self.site.links))

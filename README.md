@@ -2,18 +2,18 @@
 
 A static course guide for Computing for Visualization I, based on the syllabus and
 materials in [VIZA652-materials](https://github.com/wtong2017/VIZA652-materials).
-The visual theme uses Aggie Maroon and white, with neutral web colors from
-[Texas A&M's branding guidance](https://marcomm.tamu.edu/creative-platform/visual-style/web-branding/).
-The course wordmark is text, not an official university logo.
-The layout follows the portfolio-style structure of
-[VIST272](https://wtong2017.github.io/VIST272/), adapted to the VIZA 652 materials.
+The editorial layout follows [VIST272](https://wtong2017.github.io/VIST272/),
+adapted to the VIZA 652 materials, with Aggie Maroon and neutral colors from
+[Texas A&M's web branding guidance](https://marcomm.tamu.edu/creative-platform/visual-style/web-branding/).
+The wordmark is text, not an official university logo.
 
 ## Run locally
 
 Open `index.html` in a browser, or serve this directory with
 `python3 -m http.server 8000` and visit `http://localhost:8000`.
 No build step or dependencies are required. Run the link and structure checks with
-`python3 -m unittest discover -s tests`.
+`python3 -m unittest discover -s tests`. The learning path groups topics from
+the source syllabus rather than presenting its dates as a current calendar.
 
 The materials repository is private; its syllabus, challenge, lab, and example
 links require a GitHub account with access. The syllabus contains conflicting
