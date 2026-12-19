@@ -5,6 +5,8 @@ materials in [VIZA652-materials](https://github.com/wtong2017/VIZA652-materials)
 The visual theme uses Aggie Maroon and white, with neutral web colors from
 [Texas A&M's branding guidance](https://marcomm.tamu.edu/creative-platform/visual-style/web-branding/).
 The course wordmark is text, not an official university logo.
+The layout follows the portfolio-style structure of
+[VIST272](https://wtong2017.github.io/VIST272/), adapted to the VIZA 652 materials.
 
 ## Run locally
 

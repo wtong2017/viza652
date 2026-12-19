@@ -54,8 +54,15 @@ class SiteTest(unittest.TestCase):
         self.assertIn("conflicting grading figures", self.page)
         self.assertIn("confirm current dates", self.page)
 
+    def test_reference_layout_sections_are_navigable(self):
+        for section in ("work", "about", "skills", "resources"):
+            with self.subTest(section=section):
+                self.assertIn(section, self.site.ids)
+                self.assertIn(f"#{section}", self.site.links)
+        self.assertIn("Next steps", self.page)
+
     def test_course_wordmark_and_source_links_remain_available(self):
-        self.assertIn('class="course-wordmark">VIZA 652', self.page)
+        self.assertRegex(self.page, r'class="course-wordmark"[^>]*>VIZA 652</a>')
         for path in ("VIZA_652.pdf", "Labs/Lab1", "LectureExample"):
             with self.subTest(path=path):
                 self.assertTrue(any(link.endswith(path) for link in self.site.links))
