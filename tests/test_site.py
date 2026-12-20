@@ -70,6 +70,13 @@ class SiteTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(any(link.endswith(path) for link in self.site.links))
 
+    def test_all_challenge_examples_have_controls_without_material_links(self):
+        self.assertEqual(re.findall(r"<span>Challenge (\d+)</span>", self.page),
+                         [str(number) for number in range(1, 11)])
+        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 10)
+        self.assertFalse(any("/Challenges/" in link for link in self.site.links))
+        self.assertNotIn("Challenge materials", self.page)
+
 
 if __name__ == "__main__":
     unittest.main()

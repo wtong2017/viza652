@@ -21,12 +21,12 @@ downloaded calendar does not automatically sync changes. Suggested calendar
 topics are mapped by week from the older syllabus and are not a confirmed
 Fall 2026 sequence. The downloadable events carry the same caveat.
 
-The six slider-based graphics are independent illustrations inspired by
-selected challenge topics, not assignment instructions or solutions. They use
+The ten slider-based graphics are independent illustrations inspired by
+the challenge topics, not assignment instructions or solutions. They use
 local JavaScript and SVG, work with a keyboard, and need no third-party library.
 
-The materials repository is private; its syllabus, challenge, lab, and example
-links require a GitHub account with access. The syllabus contains conflicting
+The materials repository is private; its syllabus link requires a GitHub
+account with access. The syllabus contains conflicting
 grading figures and its schedule may not describe the current offering, so the
 site does not use its historical dates or grading percentages. Confirm current
 policies and deadlines with the instructor and Canvas. Update the course
