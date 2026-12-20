@@ -12,12 +12,18 @@ The wordmark is text, not an official university logo.
 Open `index.html` in a browser, or serve this directory with
 `python3 -m http.server 8000` and visit `http://localhost:8000`.
 No build step or dependencies are required. Run `python3 -m unittest discover -s tests`
-and `node --test tests/test_calendar.cjs` for the structure and calendar checks.
+and `node --test tests/*.cjs` for the calendar and interactive example checks.
 The course overview summarizes the source syllabus. The Fall 2026 calendar
 uses the supplied Tuesday/Thursday meeting time and the linked College
 Station Registrar dates. It excludes Thanksgiving and the December 1 Friday
 redefined day. Check the Registrar calendar for updates before reusing this schedule; the
-downloaded calendar does not automatically sync changes.
+downloaded calendar does not automatically sync changes. Suggested calendar
+topics are mapped by week from the older syllabus and are not a confirmed
+Fall 2026 sequence. The downloadable events carry the same caveat.
+
+The six slider-based graphics are independent illustrations inspired by
+selected challenge topics, not assignment instructions or solutions. They use
+local JavaScript and SVG, work with a keyboard, and need no third-party library.
 
 The materials repository is private; its syllabus, challenge, lab, and example
 links require a GitHub account with access. The syllabus contains conflicting

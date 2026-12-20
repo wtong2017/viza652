@@ -21,7 +21,7 @@
       <span class="wordmark-course">VIZA 652<small>Computing for Visualization I</small></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="#about">Course</a><a href="#schedule">Schedule</a>
+      <a href="#about">Course</a><a href="#examples">Examples</a><a href="#schedule">Schedule</a>
     </nav>
   </header>
 
@@ -54,12 +54,66 @@
       <div class="topic-strip" aria-label="Course topics"><span>Python</span><span>2D graphics</span><span>Vectors &amp; matrices</span><span>Transforms</span><span>Animation</span><span>Image processing</span><span>Maya scripting</span></div>
     </section>
 
+    <section id="examples" class="examples-section section" aria-labelledby="examples-title">
+      <div class="section-heading">
+        <div><div class="section-kicker">Assignment examples</div><h2 id="examples-title">Explore the<br><em>ideas.</em></h2></div>
+        <p>Try independent illustrations of ideas from selected programming challenges. These are not assignment instructions or expected solutions.</p>
+      </div>
+      <p class="examples-note">Use the sliders to explore each illustration. Challenge links require access to the private materials repository.</p>
+      <noscript><p class="examples-note">Enable JavaScript to use the interactive examples.</p></noscript>
+      <div class="demo-grid">
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 1</span><h3>Sorting squares</h3></div>
+          <svg id="demo-sorting" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="sorting-control">Ordering <output id="sorting-value" for="sorting-control">Mixed</output></label>
+          <input id="sorting-control" type="range" min="0" max="1" value="0" step="1" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge1">Challenge materials ↗</a>
+        </article>
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 2</span><h3>Regular polygons</h3></div>
+          <svg id="demo-polygon" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="polygon-control">Sides <output id="polygon-value" for="polygon-control">5</output></label>
+          <input id="polygon-control" type="range" min="3" max="12" value="5" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge2">Challenge materials ↗</a>
+        </article>
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 3</span><h3>Transformations</h3></div>
+          <svg id="demo-transform" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="transform-control">Rotation <output id="transform-value" for="transform-control">30°</output></label>
+          <input id="transform-control" type="range" min="0" max="180" value="30" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge3">Challenge materials ↗</a>
+        </article>
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 5</span><h3>Orbits</h3></div>
+          <svg id="demo-orbit" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="orbit-control">Orbit angle <output id="orbit-value" for="orbit-control">45°</output></label>
+          <input id="orbit-control" type="range" min="0" max="360" value="45" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge5">Challenge materials ↗</a>
+        </article>
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 7</span><h3>Bézier curves</h3></div>
+          <svg id="demo-curve" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="curve-control">Control point vertical position <output id="curve-value" for="curve-control">90</output></label>
+          <input id="curve-control" type="range" min="20" max="160" value="90" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge7">Challenge materials ↗</a>
+        </article>
+        <article class="demo-card">
+          <div class="demo-heading"><span>Challenge 9</span><h3>Color and hue</h3></div>
+          <svg id="demo-color" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <label for="color-control">Hue <output id="color-value" for="color-control">0°</output></label>
+          <input id="color-control" type="range" min="0" max="360" value="0" disabled>
+          <a href="https://github.com/wtong2017/VIZA652-materials/tree/main/Challenges/Challenge9">Challenge materials ↗</a>
+        </article>
+      </div>
+    </section>
+
     <section id="schedule" class="schedule-section section" aria-labelledby="schedule-title">
       <div class="section-heading">
         <div><div class="section-kicker">Fall 2026 calendar</div><h2 id="schedule-title">Class<br><em>meetings.</em></h2></div>
         <p>VIZA 652 meets Tuesday and Thursday, 10:05–11:35 a.m., in 2PKR 2R.</p>
       </div>
       <p class="calendar-caption" id="calendar-caption">Meetings follow the supplied weekly schedule and the College Station Registrar calendar. Confirm changes with your instructor and Canvas.</p>
+      <p class="calendar-topic-note">Suggested topics are mapped by week from the older <a href="https://github.com/wtong2017/VIZA652-materials/blob/main/VIZA_652.pdf">VIZA 652 syllabus</a>; they are illustrative, not a confirmed Fall 2026 meeting-by-meeting schedule. The syllabus link requires private repository access.</p>
       <div class="calendar-tools">
         <div class="calendar-controls" aria-label="Calendar navigation">
           <button class="calendar-control" id="calendar-previous" type="button" aria-label="Previous month">←</button>
@@ -81,5 +135,6 @@
   </main>
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
   <script src="calendar.js" defer></script>
+  <script src="demos.js" defer></script>
 </body>
 </html>

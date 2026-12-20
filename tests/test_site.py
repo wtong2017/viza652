@@ -43,7 +43,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn("Confirm changes with your instructor and Canvas", self.page)
 
     def test_reference_layout_sections_are_navigable(self):
-        for section in ("about", "schedule"):
+        for section in ("about", "examples", "schedule"):
             with self.subTest(section=section):
                 self.assertIn(section, self.site.ids)
                 self.assertIn(f"#{section}", self.site.links)
@@ -53,8 +53,11 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn('class="challenge-card"', self.page)
         self.assertIn('<div class="section-kicker">THE COURSE</div>', self.page)
         self.assertIn("Fall 2026 VIZA 652 calendar", self.page)
+        self.assertIn("not a confirmed Fall 2026 meeting-by-meeting schedule", self.page)
+        self.assertIn("not assignment instructions or expected solutions", self.page)
         self.assertNotIn("Spring 2027", self.page)
         self.assertTrue((ROOT / "calendar.js").is_file())
+        self.assertTrue((ROOT / "demos.js").is_file())
 
     def test_course_wordmark_and_source_links_remain_available(self):
         self.assertRegex(self.page, r'class="wordmark-course">VIZA 652')
