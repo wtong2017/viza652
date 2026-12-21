@@ -34,7 +34,7 @@ class Element {
   querySelectorAll(selector) { return this.card?.querySelectorAll(selector) || []; }
 }
 
-function createHarness() {
+function createHarness(reducedMotion = true) {
   const allElements = new Map();
   const hosts = new Map();
   const cards = new Map();
@@ -42,7 +42,7 @@ function createHarness() {
     sorting: ["sorting-control", 0, 10, 0],
     polygon: ["polygon-control", 5, 3, 12],
     transform: ["transform-control", 40, 0, 40],
-    blobs: ["blobs-control", 30, 0, 40],
+    blobs: ["blobs-control", 0, 0, 18],
     procedural: ["procedural-control", 40, 0, 40],
     color: ["color-control", 0, 0, 50],
     filter: ["filter-control", 4, 1, 4],
@@ -56,11 +56,12 @@ function createHarness() {
   const colorButtons = ["red", "green", "blue", "black"].map(value => ["demoColor", value]);
   const actions = {
     polygon: ["add-polygon"],
+    blobs: ["reset-blobs"],
     orbit: ["add-star", "toggle-motion"],
     curve: ["add-example-curve", "reset-curve"],
   };
   const values = {
-    sorting: "0", polygon: "5", transform: "40", blobs: "30",
+    sorting: "0", polygon: "5", transform: "40", blobs: "0",
     procedural: "40", color: "0", filter: "4",
   };
 
@@ -147,11 +148,13 @@ function createHarness() {
         ENTER: 13, RETURN: 13, BACKSPACE: 8,
         width: 0, height: 0, looping: false, key: "", keyCode: 0,
         mouseX: 0, mouseY: 0, rectCalls: 0, vertexCalls: 0, lineCalls: 0,
+        translateCalls: 0, rotateCalls: 0,
         textCalls: 0, imageCalls: 0, canvas: new Element("canvas"),
         pixelDensity() {}, noSmooth() {}, noLoop() { this.looping = false; },
         loop() { this.looping = true; }, frameRate() {},
         redraw() { this.draw?.(); }, push() {}, pop() {}, scale() {},
-        background() {}, translate() {}, rotate() {}, fill() {}, noFill() {},
+        background() {}, translate() { this.translateCalls += 1; },
+        rotate() { this.rotateCalls += 1; }, fill() {}, noFill() {},
         stroke() {}, noStroke() {}, strokeWeight() {}, strokeCap() {},
         rect() { this.rectCalls += 1; }, rectMode() {}, circle() {},
         ellipse() {}, line() { this.lineCalls += 1; }, beginShape() {},
@@ -205,7 +208,7 @@ function createHarness() {
   };
   const window = {
     p5: P5,
-    matchMedia: () => ({ matches: true }),
+    matchMedia: () => ({ matches: reducedMotion }),
     IntersectionObserver: Observer,
   };
   vm.runInNewContext(readFileSync(require.resolve("../demos.js"), "utf8"), {
@@ -284,6 +287,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
 
   const orbit = instances[4];
   const orbitCard = harness.cards.get("orbit");
+  assert.ok(orbit.translateCalls > 0 && orbit.rotateCalls > 0, "planet positions use p5 transform matrices");
   assert.equal(orbit.looping, false, "reduced-motion preference pauses automatic animation");
   orbitCard.querySelector('[data-demo-action="toggle-motion"]').click();
   assert.equal(orbit.looping, true, "orbit animation can be resumed with a button");
@@ -299,7 +303,20 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   curve.draw();
   assert.ok(curve.lineCalls >= 100, "cubic curve samples the full parameter interval");
   assert.ok(instances[2].vertexCalls >= 10, "transform sketch draws an alternating-radius star");
-  assert.ok(instances[5].imageCalls > 0, "density sketch renders its per-pixel image");
+  const blobs = instances[5];
+  assert.ok(blobs.imageCalls > 0, "density sketch renders its per-pixel image");
+  blobs.mouseX = 80;
+  blobs.mouseY = 80;
+  blobs.mousePressed();
+  blobs.mouseX = 115;
+  blobs.mouseDragged();
+  blobs.mouseReleased();
+  blobs.draw();
+  assert.ok(blobs.imageCalls > 1, "dragging adds a circle and redraws its density field");
+  harness.cards.get("blobs").querySelector('[data-demo-action="reset-blobs"]').click();
+  document.activeElement = blobs.canvas;
+  blobs.keyCode = blobs.ENTER;
+  blobs.keyPressed();
   const color = instances[8];
   assert.ok(color.imageCalls > 0, "HSV sketch renders its pixel color wheel");
   const colorControl = harness.controls.get("color-control");
@@ -307,4 +324,12 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   colorControl.dispatchEvent(new Event("input"));
   assert.equal(harness.cards.get("color").querySelector('output[for="color-control"]').textContent, "24 / 50");
   assert.ok(instances[9].imageCalls >= 1, "filter panels render their generated source image");
+
+  const animatedHarness = await createHarness(false);
+  const animatedBlobs = animatedHarness.instances[5];
+  const thresholdControl = animatedHarness.controls.get("blobs-control");
+  assert.equal(thresholdControl.value, "1", "threshold advances once per animation frame");
+  for (let frame = 0; frame < 20; frame += 1) animatedBlobs.draw();
+  assert.equal(thresholdControl.value, "18");
+  assert.equal(animatedBlobs.looping, false, "threshold animation stops at its final frame");
 });

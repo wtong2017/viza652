@@ -106,9 +106,10 @@
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 6</span><h3>Metaballs</h3></div>
           <div class="demo-canvas demo-canvas-square" id="demo-blobs" data-aspect="square"></div>
-          <p class="demo-card-hint" id="blobs-hint">Six circle densities combine per pixel. Move the slider forward to lower the threshold and watch the implicit shapes grow and merge.</p>
-          <label for="blobs-control">Threshold step <output id="blobs-value" for="blobs-control">30 / 40</output></label>
-          <input id="blobs-control" type="range" min="0" max="40" value="30" step="1">
+          <p class="demo-card-hint" id="blobs-hint">Six circle densities combine per pixel as the threshold falls by 1/20 per frame. Drag on the canvas to add a circle and set its radius; use the slider to scrub. Press Enter to add one at center.</p>
+          <label for="blobs-control">Threshold frame <output id="blobs-value" for="blobs-control">0 / 18</output></label>
+          <input id="blobs-control" type="range" min="0" max="18" value="0" step="1">
+          <button class="demo-action" type="button" data-demo-action="reset-blobs">Reset circles</button>
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 7</span><h3>Bézier curves</h3></div>

@@ -30,7 +30,9 @@ convolution. They are interactive demonstrations, not assignment instructions
 or solutions; the image-filtering example uses a generated sample image. Sliders,
 selects, tool buttons, pointer/touch gestures, and keyboard shortcuts are
 available as appropriate to each sketch. Canvases resize with their cards, and
-the animated examples respect reduced-motion preferences.
+the animated examples respect reduced-motion preferences. The metaball example
+lets visitors add implicit circles by dragging to set their center and radius;
+the orbit example varies planet speed with its orbit distance.
 
 The materials repository is private; its syllabus link requires a GitHub
 account with access. The syllabus contains conflicting

@@ -88,9 +88,14 @@
           p.resizeCanvas(width, height);
           p.redraw();
         };
-        p.mousePressed = () => state?.pointerPressed?.(p) ?? true;
-        p.mouseDragged = () => state?.pointerDragged?.(p) ?? true;
-        p.mouseReleased = () => state?.pointerReleased?.(p) ?? true;
+        const handlePointer = (callback) => {
+          const result = callback?.call(state, p);
+          if (result !== undefined) p.redraw();
+          return result ?? true;
+        };
+        p.mousePressed = () => handlePointer(state?.pointerPressed);
+        p.mouseDragged = () => handlePointer(state?.pointerDragged);
+        p.mouseReleased = () => handlePointer(state?.pointerReleased);
         p.keyPressed = (event) => {
           if (document.activeElement !== p.canvas) return true;
           const handled = state?.keyPressed?.(p, event, sync);
@@ -507,7 +512,7 @@
       planets.push({
         orbit,
         angle: p.random(360),
-        speed: 0.5 * (maximum - minimum) / ((radius - minimum) + radius / 5),
+        speed: 0.5 * (radius * 4) / (orbit - radius * 2 + orbit / 5),
         color: planetColor,
       });
     }
@@ -519,15 +524,19 @@
     state.stars.forEach((star) => {
       if (star !== state.selected) {
         star.planets.forEach((planet) => {
-          const angle = p.radians(planet.angle);
-          const px = star.x + Math.cos(angle) * planet.orbit * 0.27;
-          const py = star.y + Math.sin(angle) * planet.orbit * 0.27;
+          p.push();
+          p.translate(star.x, star.y);
           p.noFill();
           p.stroke(80, 91, 110, 75);
-          p.ellipse(star.x, star.y, planet.orbit * 0.54, planet.orbit * 0.54);
+          p.ellipse(0, 0, planet.orbit * 0.54, planet.orbit * 0.54);
+          p.push();
+          p.rotate(-p.radians(planet.angle));
+          p.translate(planet.orbit * 0.27, 0);
           p.noStroke();
           p.fill(planet.color);
-          p.ellipse(px, py, 5, 5);
+          p.ellipse(0, 0, 5, 5);
+          p.pop();
+          p.pop();
         });
       }
       p.noStroke();
@@ -603,41 +612,150 @@
     },
   });
 
-  makeDemo("demo-blobs", (p, steps) => {
-    const densityImage = p.createImage(180, 180);
-    densityImage.loadPixels();
-    const circles = [
-      [48, 52, 33], [91, 65, 38], [139, 55, 34],
-      [48, 122, 34], [101, 128, 39], [148, 119, 32],
-    ];
-    const threshold = Math.E ** 2 * (1 - steps / 52);
-    for (let y = 0; y < densityImage.height; y += 1) {
-      for (let x = 0; x < densityImage.width; x += 1) {
-        let density = 0;
-        circles.forEach(([cx, cy, radius]) => {
-          const distance = Math.hypot(x - cx, y - cy);
-          density += Math.exp(2 * (1 - distance / radius));
-        });
-        const offset = (y * densityImage.width + x) * 4;
-        if (density < threshold) {
-          densityImage.pixels[offset] = 18;
-          densityImage.pixels[offset + 1] = 25;
-          densityImage.pixels[offset + 2] = 42;
-        } else {
-          const blend = Math.max(0, Math.min(1, (density - threshold) / Math.max(0.001, Math.E ** 2 - threshold)));
-          densityImage.pixels[offset] = Math.round(38 * (1 - blend) + 239 * blend);
-          densityImage.pixels[offset + 1] = Math.round(99 * (1 - blend) + 190 * blend);
-          densityImage.pixels[offset + 2] = Math.round(196 * (1 - blend) + 129 * blend);
-        }
-        densityImage.pixels[offset + 3] = 255;
+  makeDemo("demo-blobs", (p, step, state) => {
+    if (state.fieldDirty) state.rebuildField();
+    const threshold = state.maxThreshold * (1 - step / 20);
+    for (let index = 0; index < state.field.length; index += 1) {
+      const offset = index * 4;
+      if (state.field[index] < threshold) {
+        state.image.pixels[offset] = 0;
+        state.image.pixels[offset + 1] = 0;
+        state.image.pixels[offset + 2] = 0;
+      } else {
+        const blend = Math.max(0, Math.min(1, (state.field[index] - threshold) / state.maxThreshold));
+        state.image.pixels[offset] = Math.round(255 * blend);
+        state.image.pixels[offset + 1] = 128;
+        state.image.pixels[offset + 2] = Math.round(255 * (1 - blend));
       }
+      state.image.pixels[offset + 3] = 255;
     }
-    densityImage.updatePixels();
-    p.image(densityImage, 0, 0, 300, 300);
+    state.image.updatePixels();
+    p.image(state.image, 0, 0, 300, 300);
+    if (state.drawingCircle) {
+      p.noFill();
+      p.stroke(255, 255, 255, 180);
+      p.ellipse(
+        state.drawingCircle.x,
+        state.drawingCircle.y,
+        state.drawingCircle.radius * 2,
+        state.drawingCircle.radius * 2,
+      );
+    }
   }, {
     primary: "blobs-control",
-    label: "Pixel-rendered six-field metaball density image",
-    format: (value) => `${value} / 40`,
+    label: "Interactive pixel-rendered implicit circles with adjustable density threshold",
+    format: (value) => `${value} / 18`,
+    setup: (p, card) => {
+      const initialCircles = [
+        [48, 52, 33], [91, 65, 38], [139, 55, 34],
+        [48, 122, 34], [101, 128, 39], [148, 119, 32],
+      ];
+      const thresholdControl = card.querySelector("#blobs-control");
+      if (reducedMotion) thresholdControl.value = "14";
+      const image = p.createImage(300, 300);
+      image.loadPixels();
+      return {
+        image,
+        circles: initialCircles.map(([x, y, radius]) => ({ x, y, radius })),
+        field: new Float32Array(300 * 300),
+        fieldDirty: true,
+        drawingCircle: null,
+        maxThreshold: Math.exp(2),
+        animated: !reducedMotion,
+        fps: 6,
+        manual: reducedMotion,
+        point(p) {
+          return [p.mouseX * 300 / p.width, p.mouseY * 300 / p.height];
+        },
+        rebuildField() {
+          this.field.fill(0);
+          for (let y = 0; y < 300; y += 1) {
+            for (let x = 0; x < 300; x += 1) {
+              let density = 0;
+              this.circles.forEach((circle) => {
+                const distance = Math.hypot(x - circle.x, 299 - y - circle.y);
+                density += Math.exp(2 * (1 - distance / circle.radius));
+              });
+              this.field[y * 300 + x] = density;
+            }
+          }
+          this.fieldDirty = false;
+        },
+        pointerPressed(p) {
+          const [x, y] = this.point(p);
+          this.drawingCircle = { x, y, radius: 1 };
+          this.circles.push(this.drawingCircle);
+          this.fieldDirty = true;
+          return false;
+        },
+        controlChanged(control, instance) {
+          this.manual = true;
+          if (control.id === "blobs-control") {
+            this.animated = false;
+            instance.noLoop();
+          }
+        },
+        pointerDragged(p) {
+          if (this.drawingCircle) {
+            const [x, y] = this.point(p);
+            this.drawingCircle.radius = Math.max(
+              1,
+              Math.min(150, Math.hypot(x - this.drawingCircle.x, y - this.drawingCircle.y)),
+            );
+            this.fieldDirty = true;
+          }
+          return false;
+        },
+        pointerReleased() {
+          if (this.drawingCircle?.radius < 4) {
+            this.circles.pop();
+            this.fieldDirty = true;
+          }
+          this.drawingCircle = null;
+          return false;
+        },
+        keyPressed(p) {
+          if (p.keyCode === p.ENTER || p.keyCode === p.RETURN) {
+            this.circles.push({ x: 150, y: 150, radius: 25 });
+            this.fieldDirty = true;
+            return false;
+          }
+          return undefined;
+        },
+        action(action, instance) {
+          if (action === "reset-blobs") {
+            this.circles = initialCircles.map(([x, y, radius]) => ({ x, y, radius }));
+            this.drawingCircle = null;
+            this.fieldDirty = true;
+            const control = card.querySelector("#blobs-control");
+            if (reducedMotion) {
+              control.value = "14";
+              this.manual = true;
+              this.animated = false;
+              instance.noLoop();
+            } else {
+              control.value = "0";
+              this.manual = false;
+              this.animated = true;
+              instance.frameRate(6);
+              instance.loop();
+            }
+          }
+        },
+        afterDraw(p, sync) {
+          if (!this.animated || this.manual) return;
+          const control = card.querySelector("#blobs-control");
+          const current = Number(control.value);
+          if (current < 18) {
+            control.value = String(current + 1);
+            sync();
+          } else {
+            this.animated = false;
+            p.noLoop();
+          }
+        },
+      };
+    },
   });
 
   const initialCurve = [[35, 136], [72, 24], [220, 30], [266, 136]];

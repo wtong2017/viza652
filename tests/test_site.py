@@ -89,8 +89,9 @@ class SiteTest(unittest.TestCase):
 
     def test_examples_are_source_grounded_and_do_not_claim_solution_status(self):
         demos = (ROOT / "demos.js").read_text(encoding="utf-8")
-        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - distance / radius))",
-                       "rgbToHsv", "sobelX", "gaussian1D", "IntersectionObserver"):
+        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - distance / circle.radius))",
+                       "maxThreshold * (1 - step / 20)", "rgbToHsv", "sobelX",
+                       "gaussian1D", "IntersectionObserver", "orbit - radius * 2 + orbit / 5"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, demos)
         self.assertIn("independent p5.js sketch", self.page)
