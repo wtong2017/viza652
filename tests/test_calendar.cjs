@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const vm = require("node:vm");
-const { meetings, markers, calendarFile, topicFor } = require("../calendar.js");
+const { meetings, markers, calendarFile } = require("../calendar.js");
 
 test("meetings cover only instructional Tuesdays and Thursdays", () => {
   assert.equal(meetings.length, 28);
@@ -29,18 +29,9 @@ test("download contains exactly the same meetings and Chicago local times", () =
   assert.equal((ics.match(/^LOCATION:2PKR 2R\r$/gm) || []).length, 28);
   assert.match(ics, /BEGIN:VTIMEZONE\r\nTZID:America\/Chicago/);
   const unfolded = ics.replace(/\r\n /g, "");
-  assert.equal((unfolded.match(/DESCRIPTION:2024 syllabus suggestion \(not a confirmed Fall 2026 topic\):/g) || []).length, 28);
-  assert.match(unfolded, /Coordinates\\, vectors and trigonometry/);
+  assert.doesNotMatch(unfolded, /DESCRIPTION:|suggested|illustrative|topic/i);
   assert.ok(ics.split("\r\n").every(line => Buffer.byteLength(line) <= 75));
   assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
-});
-
-test("suggestions follow the older syllabus by term week, not meeting index", () => {
-  assert.equal(topicFor("2026-08-25"), "Introduction to Python");
-  assert.equal(topicFor("2026-08-27"), "Introduction to Python");
-  assert.equal(topicFor("2026-09-01"), "Introduction to Processing");
-  assert.equal(topicFor("2026-12-03"), "Review and Maya scripting");
-  assert.ok(meetings.every(date => topicFor(date)));
 });
 
 test("calendar navigation renders break and redefined days without meetings", () => {
@@ -73,7 +64,7 @@ test("calendar navigation renders break and redefined days without meetings", ()
     .flatMap(row => row.children).find(item => item.dataset.date === key);
   assert.equal(previous.disabled, true);
   assert.match(cell("2026-08-25").children.at(-1).textContent, /10:05–11:35/);
-  assert.match(cell("2026-08-25").children.at(-1).children[0].textContent, /Suggested topic: Introduction to Python/);
+  assert.equal(cell("2026-08-25").children.at(-1).children.length, 0);
   next.click();
   next.click();
   next.click();

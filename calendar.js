@@ -13,20 +13,6 @@
   ]);
   const dateFromKey = key => new Date(`${key}T00:00:00Z`);
   const dateKey = date => date.toISOString().slice(0, 10);
-  const weeklyTopics = [
-    "Introduction to Python", "Introduction to Processing",
-    "Coordinates, vectors and trigonometry", "Affine transformations",
-    "Matrices and linear algebra", "Interactive graphics",
-    "3D transformations and projections", "Parametric and implicit functions",
-    "Lines and curves", "Interpolation", "Procedural generation and animation",
-    "Pixels and color", "Raster and vector graphics",
-    "Image filtering and convolution", "Review and Maya scripting"
-  ];
-  function topicFor(date) {
-    const week = Math.floor((dateFromKey(date) - dateFromKey(firstDay)) / (7 * 24 * 60 * 60 * 1000));
-    return weeklyTopics[week];
-  }
-  const escapeCalendarText = text => text.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;");
   const meetings = [];
   for (const date = dateFromKey(firstDay); date <= dateFromKey(lastDay); date.setUTCDate(date.getUTCDate() + 1)) {
     const key = dateKey(date);
@@ -54,7 +40,6 @@
         `DTSTART;TZID=America/Chicago:${day}T100500`,
         `DTEND;TZID=America/Chicago:${day}T113500`,
         "SUMMARY:VIZA 652", "LOCATION:2PKR 2R",
-        `DESCRIPTION:2024 syllabus suggestion (not a confirmed Fall 2026 topic): ${escapeCalendarText(topicFor(date))}`,
         "END:VEVENT"
       );
     }
@@ -67,7 +52,7 @@
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { meetings, markers, calendarFile, topicFor };
+    module.exports = { meetings, markers, calendarFile };
   }
   if (typeof document === "undefined") return;
 
@@ -112,10 +97,6 @@
             const event = document.createElement("span");
             event.className = "calendar-event";
             event.textContent = "VIZA 652 · 10:05–11:35 a.m. · 2PKR 2R";
-            const topic = document.createElement("span");
-            topic.className = "calendar-event-topic";
-            topic.textContent = `Suggested topic: ${topicFor(key)}`;
-            event.append(topic);
             cell.append(event);
           }
         }

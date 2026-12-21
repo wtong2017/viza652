@@ -18,9 +18,8 @@ The course overview summarizes the source syllabus. The Fall 2026 calendar
 uses the supplied Tuesday/Thursday meeting time and the linked College
 Station Registrar dates. It excludes Thanksgiving and the December 1 Friday
 redefined day. Check the Registrar calendar for updates before reusing this schedule; the
-downloaded calendar does not automatically sync changes. Suggested calendar
-topics are mapped by week from the older syllabus and are not a confirmed
-Fall 2026 sequence. The downloadable events carry the same caveat.
+downloaded calendar does not automatically sync changes. Calendar events
+contain the meeting time and location, not an inferred topic schedule.
 
 The ten p5.js sketches independently translate mechanics from the available
 challenge sources: square sorting, oriented regular polygons, affine star
@@ -31,7 +30,9 @@ or solutions; the convolution demo uses VIST272's public `small-toys.png`
 sample for the shared assignment. Sliders,
 selects, tool buttons, pointer/touch gestures, and keyboard shortcuts are
 available as appropriate to each sketch. Canvases resize with their cards, and
-the animated examples respect reduced-motion preferences. Challenges 5
+the animated examples respect reduced-motion preferences. The polygon slider
+and orientation selector update an outline preview before adding a polygon.
+Adjusting the color or filter slider pauses its automatic sequence. Challenges 5
 (stars and planets), 6 (implicit fields), and 10 (convolution) share their
 assignment mechanics with VIST272 and follow the corresponding source
 behaviors while retaining VIZA 652 labels and accessible controls. The other

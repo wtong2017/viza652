@@ -16,12 +16,10 @@
     if (!host) return;
     const card = host.closest(".demo-card");
     const primary = options.primary ? card.querySelector(`#${options.primary}`) : null;
-    const output = primary
-      ? card.querySelector(`output[for="${options.primary}"]`)
-      : null;
     let instance;
     let state;
     let mounted = false;
+    const pendingControls = new Map();
 
     const readValue = (controlId) => {
       const control = card.querySelector(`#${controlId}`);
@@ -67,6 +65,11 @@
           canvas.setAttribute("tabindex", "0");
           canvas.style.touchAction = "none";
           state = options.setup ? options.setup(p, card, sync) : {};
+          pendingControls.forEach((value, control) => {
+            control.value = value;
+            state?.controlChanged?.(control, p, sync);
+          });
+          pendingControls.clear();
           sync();
           if (state?.animated && !reducedMotion) {
             if (state.fps) p.frameRate(state.fps);
@@ -115,6 +118,7 @@
             primary.value = String(
               Math.max(min, Math.min(max, Number(primary.value) + (p.keyCode === p.RIGHT_ARROW ? 1 : -1))),
             );
+            state?.controlChanged?.(primary, p, sync);
             sync();
             p.redraw();
             return false;
@@ -143,16 +147,18 @@
     }
 
     card.querySelectorAll('input[type="range"], select').forEach((control) => {
-      control.addEventListener("input", () => {
-        state?.controlChanged?.(control, instance, sync);
+      const handleChange = () => {
+        if (state) {
+          state.controlChanged?.(control, instance, sync);
+        } else {
+          pendingControls.set(control, control.value);
+          mount();
+        }
         sync();
         instance?.redraw();
-      });
-      control.addEventListener("change", () => {
-        state?.controlChanged?.(control, instance, sync);
-        sync();
-        instance?.redraw();
-      });
+      };
+      control.addEventListener("input", handleChange);
+      control.addEventListener("change", handleChange);
     });
 
     card.querySelectorAll("button[data-demo-mode]").forEach((button) => {
@@ -273,11 +279,10 @@
     format: (step) => `${step} / ${bubbleSteps.length}`,
   });
 
-  makeDemo("demo-polygon", (p, _value, state) => {
+  makeDemo("demo-polygon", (p, sides, state) => {
     p.noFill();
     p.strokeWeight(2);
-    state.polygons.forEach((polygon, index) => {
-      const radius = 72 - Math.floor(index / 6) * 8;
+    const drawPolygon = (polygon, radius) => {
       p.stroke(polygon.color);
       p.beginShape();
       for (let point = 0; point < polygon.sides; point += 1) {
@@ -287,7 +292,12 @@
         p.vertex(x, y);
       }
       p.endShape(p.CLOSE);
+    };
+    state.polygons.forEach((polygon, index) => {
+      drawPolygon(polygon, 72 - Math.floor(index / 6) * 8);
     });
+    p.strokeWeight(2.5);
+    drawPolygon({ sides, offset: state.orientation === 1 ? -90 : 90, color: "#f0a500" }, 80);
   }, {
     primary: "polygon-control",
     label: "Regular polygons with orientation and color controls",
@@ -843,8 +853,9 @@
     { name: "sky", rgb: [135, 206, 235] },
   ];
   makeDemo("demo-color", (p, step) => {
-    const segment = Math.min(4, Math.floor((step % 50) / 10));
-    const t = (step % 10) / 10;
+    const position = step * (namedColors.length - 1) / 50;
+    const segment = Math.min(namedColors.length - 2, Math.floor(position));
+    const t = position - segment;
     const first = rgbToHsv(namedColors[segment].rgb);
     const second = rgbToHsv(namedColors[Math.min(segment + 1, 4)].rgb);
     const hsv = first.map((value, index) => value + (second[index] - value) * t);
@@ -904,17 +915,19 @@
       animated: !reducedMotion,
       fps: 12,
       manual: false,
-      controlChanged() {
+      controlChanged(_control, instance) {
         this.manual = true;
+        this.animated = false;
+        instance.noLoop();
+      },
+      afterDraw(_p, sync) {
+        if (this.animated && !this.manual) {
+          const control = document.getElementById("color-control");
+          control.value = String((Number(control.value) + 1) % 51);
+          sync();
+        }
       },
     }),
-    afterDraw(p, sync) {
-      if (this.animated && !this.manual) {
-        const control = document.getElementById("color-control");
-        control.value = String((Number(control.value) + 1) % 51);
-        sync();
-      }
-    },
   });
 
   function convolve(image, width, height, kernel, kernelSize, divisor, absolute = false) {

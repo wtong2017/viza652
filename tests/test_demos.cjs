@@ -34,7 +34,7 @@ class Element {
   querySelectorAll(selector) { return this.card?.querySelectorAll(selector) || []; }
 }
 
-function createHarness(reducedMotion = true) {
+function createHarness(reducedMotion = true, autoObserve = true) {
   const allElements = new Map();
   const hosts = new Map();
   const cards = new Map();
@@ -154,20 +154,24 @@ function createHarness(reducedMotion = true) {
         ENTER: 13, RETURN: 13, BACKSPACE: 8,
         width: 0, height: 0, looping: false, key: "", keyCode: 0,
         mouseX: 0, mouseY: 0, rectCalls: 0, vertexCalls: 0, lineCalls: 0,
+        rects: [], vertices: [], imageChecksums: [], redrawCalls: 0,
         translateCalls: 0, rotateCalls: 0, circleCalls: 0,
         textCalls: 0, imageCalls: 0, canvas: new Element("canvas"),
         pixelDensity() {}, noSmooth() {}, noLoop() { this.looping = false; },
         loop() { this.looping = true; }, frameRate() {},
-        redraw() { this.draw?.(); }, push() {}, pop() {}, scale() {},
+        redraw() { this.redrawCalls += 1; this.draw?.(); }, push() {}, pop() {}, scale() {},
         background() {}, translate() { this.translateCalls += 1; },
         rotate() { this.rotateCalls += 1; }, fill() {}, noFill() {},
         stroke() {}, noStroke() {}, strokeWeight() {}, strokeCap() {},
-        rect() { this.rectCalls += 1; }, rectMode() {}, circle() { this.circleCalls += 1; },
+        rect(...args) { this.rectCalls += 1; this.rects.push(args); }, rectMode() {}, circle() { this.circleCalls += 1; },
         ellipse() {}, line() { this.lineCalls += 1; }, beginShape() {},
-        vertex() { this.vertexCalls += 1; }, curveVertex() {}, endShape() {},
+        vertex(...args) { this.vertexCalls += 1; this.vertices.push(args); }, curveVertex() {}, endShape() {},
         bezier() {}, point() {}, text() { this.textCalls += 1; },
         textAlign() {}, textSize() {}, colorMode() {},
-        image() { this.imageCalls += 1; },
+        image(image) {
+          this.imageCalls += 1;
+          this.imageChecksums.push(image.pixels.reduce((sum, value) => (sum + value) % 1000000007, 0));
+        },
         loadImage(path, onLoad) {
           imagePaths.push(path);
           const image = this.createImage(12, 8);
@@ -219,7 +223,9 @@ function createHarness(reducedMotion = true) {
   }
   class Observer {
     constructor(callback) { this.callback = callback; }
-    observe(host) { queueMicrotask(() => this.callback([{ isIntersecting: true, target: host }])); }
+    observe(host) {
+      if (autoObserve) queueMicrotask(() => this.callback([{ isIntersecting: true, target: host }]));
+    }
     disconnect() {}
   }
   const document = {
@@ -262,6 +268,76 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
     p.windowResized();
     assert.equal(p.width, 400, `${name} resize`);
     p.draw();
+  });
+
+  await test("range controls update their labels and drawing, including canvas keyboard control", async () => {
+    const { instances, controls, cards, document } = await createHarness();
+    const setRange = (name, value) => {
+      const control = controls.get(`${name}-control`);
+      control.value = String(value);
+      control.dispatchEvent(new Event("input"));
+      return cards.get(name).querySelector(`output[for="${name}-control"]`).textContent;
+    };
+
+    const sorting = instances[0];
+    assert.equal(setRange("sorting", 0), "0 / 10");
+    const beforeSquares = sorting.rects.slice(-5);
+    assert.equal(setRange("sorting", 10), "10 / 10");
+    assert.notDeepEqual(sorting.rects.slice(-5), beforeSquares);
+
+    const polygon = instances[1];
+    setRange("polygon", 3);
+    const smallVertices = polygon.vertexCalls;
+    assert.equal(setRange("polygon", 12), "12");
+    assert.equal(polygon.vertexCalls - smallVertices, 3 + 5 + 8 + 12);
+    setRange("polygon", 5);
+    const firstModeVertex = polygon.vertices.at(-5);
+    const orientation = controls.get("polygon-mode");
+    orientation.value = "2";
+    orientation.dispatchEvent(new Event("input"));
+    assert.notEqual(polygon.vertices.at(-5)[1], firstModeVertex[1]);
+
+    const transform = instances[2];
+    setRange("transform", 0);
+    const transformVertices = transform.vertexCalls;
+    assert.equal(setRange("transform", 40), "40 / 40");
+    assert.equal(transform.vertexCalls - transformVertices, 400);
+
+    const procedural = instances[7];
+    setRange("procedural", 0);
+    const proceduralVertices = procedural.vertexCalls;
+    assert.equal(setRange("procedural", 40), "40 / 40");
+    assert.equal(procedural.vertexCalls - proceduralVertices, 400);
+
+    const color = instances[8];
+    setRange("color", 0);
+    const firstWheel = color.imageChecksums.at(-1);
+    assert.equal(setRange("color", 50), "50 / 50");
+    assert.notEqual(color.imageChecksums.at(-1), firstWheel);
+    setRange("color", 40);
+    const lateWheel = color.imageChecksums.at(-1);
+    setRange("color", 49);
+    assert.notEqual(color.imageChecksums.at(-1), lateWheel, "the last part of the color range also changes the image");
+
+    const filter = instances[9];
+    setRange("filter", 1);
+    const filterImages = filter.imageCalls;
+    assert.equal(setRange("filter", 4), "4 / 4");
+    assert.equal(filter.imageCalls - filterImages, 4);
+    setRange("filter", 2);
+    document.activeElement = filter.canvas;
+    filter.keyCode = filter.RIGHT_ARROW;
+    filter.keyPressed();
+    assert.equal(controls.get("filter-control").value, "3");
+    assert.equal(cards.get("filter").output.textContent, "3 / 4");
+    assert.equal(filter.looping, false);
+
+    const animated = await createHarness(false);
+    assert.ok(Number(animated.controls.get("color-control").value) > 0, "color transition advances automatically");
+    const animatedColor = animated.instances[8];
+    animated.controls.get("color-control").value = "24";
+    animated.controls.get("color-control").dispatchEvent(new Event("input"));
+    assert.equal(animatedColor.looping, false, "manual adjustment pauses color animation");
   });
 
   const polygon = instances[1];
@@ -367,4 +443,17 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   for (let frame = 0; frame < 20; frame += 1) animatedBlobs.draw();
   assert.equal(animatedCard.querySelector("#blobs-value").textContent, "18 / 18");
   assert.equal(animatedBlobs.looping, false, "threshold animation stops at its final frame");
+});
+
+test("a control changed before its lazy canvas mounts retains its value", async () => {
+  const harness = await createHarness(false, false);
+  assert.equal(harness.instances.length, 0);
+  const control = harness.controls.get("filter-control");
+  control.value = "3";
+  control.dispatchEvent(new Event("input"));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(harness.instances.length, 1);
+  assert.equal(control.value, "3");
+  assert.equal(harness.cards.get("filter").output.textContent, "3 / 4");
+  assert.equal(harness.instances[0].looping, false);
 });
