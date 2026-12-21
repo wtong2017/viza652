@@ -27,12 +27,15 @@ challenge sources: square sorting, oriented regular polygons, affine star
 transforms, a drawing surface, orbiting systems, pixel-density metaballs,
 cubic Bézier curves, jittered procedural transforms, an HSV wheel, and image
 convolution. They are interactive demonstrations, not assignment instructions
-or solutions; the image-filtering example uses a generated sample image. Sliders,
+or solutions; the convolution demo uses VIST272's public `small-toys.png`
+sample for the shared assignment. Sliders,
 selects, tool buttons, pointer/touch gestures, and keyboard shortcuts are
 available as appropriate to each sketch. Canvases resize with their cards, and
-the animated examples respect reduced-motion preferences. The metaball example
-lets visitors add implicit circles by dragging to set their center and radius;
-the orbit example varies planet speed with its orbit distance.
+the animated examples respect reduced-motion preferences. Challenges 5
+(stars and planets), 6 (implicit fields), and 10 (convolution) share their
+assignment mechanics with VIST272 and follow the corresponding source
+behaviors while retaining VIZA 652 labels and accessible controls. The other
+challenge examples remain specific to VIZA 652's source materials.
 
 The materials repository is private; its syllabus link requires a GitHub
 account with access. The syllabus contains conflicting

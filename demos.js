@@ -53,9 +53,10 @@
       mounted = true;
       instance = new window.p5((p) => {
         p.setup = () => {
-          const square = host.dataset.aspect === "square";
+          const logicalHeight = host.dataset.aspect === "square" ? 300
+            : host.dataset.aspect === "wide" ? 200 : 180;
           const width = Math.max(220, Math.floor(host.clientWidth));
-          const height = square ? width : Math.max(150, Math.round(width * 0.6));
+          const height = Math.round(width * logicalHeight / 300);
           p.createCanvas(width, height);
           p.pixelDensity(1);
           p.noSmooth();
@@ -77,14 +78,18 @@
           if (state?.background) p.background(...state.background);
           else p.background(...colors.paper);
           p.push();
-          p.scale(p.width / 300, p.height / (host.dataset.aspect === "square" ? 300 : 180));
+          const logicalHeight = host.dataset.aspect === "square" ? 300
+            : host.dataset.aspect === "wide" ? 200 : 180;
+          p.scale(p.width / 300, p.height / logicalHeight);
           draw(p, primary ? Number(primary.value) : undefined, state, readValue);
           p.pop();
           state?.afterDraw?.(p, sync);
         };
         p.windowResized = () => {
+          const logicalHeight = host.dataset.aspect === "square" ? 300
+            : host.dataset.aspect === "wide" ? 200 : 180;
           const width = Math.max(220, Math.floor(host.clientWidth));
-          const height = host.dataset.aspect === "square" ? width : Math.max(150, Math.round(width * 0.6));
+          const height = Math.round(width * logicalHeight / 300);
           p.resizeCanvas(width, height);
           p.redraw();
         };
@@ -497,9 +502,9 @@
     const radius = p.random(8, 50);
     const minimum = 8;
     const maximum = 50;
-    const lowColor = p.color(245, 245, 255);
-    const middleColor = p.color(255, 225, 70);
-    const highColor = p.color(235, 50, 40);
+    const lowColor = p.color(0.9, 0.9, 1);
+    const middleColor = p.color(1, 1, 0.1);
+    const highColor = p.color(1, 0.1, 0.1);
     const amount = (radius - minimum) / (maximum - minimum);
     const color = amount < 0.5
       ? p.lerpColor(lowColor, middleColor, amount * 2)
@@ -508,7 +513,7 @@
     const count = Math.floor(p.random(1, 9));
     for (let i = 0; i < count; i += 1) {
       const orbit = p.random(2 * radius, 6 * radius);
-      const planetColor = p.color(p.random(76, 256), p.random(76, 256), p.random(76, 256));
+      const planetColor = p.color(p.random(0.3, 1), p.random(0.3, 1), p.random(0.3, 1));
       planets.push({
         orbit,
         angle: p.random(360),
@@ -520,37 +525,30 @@
   }
 
   makeDemo("demo-orbit", (p, _value, state) => {
-    p.background(8, 12, 20);
+    p.background(0);
     state.stars.forEach((star) => {
       if (star !== state.selected) {
         star.planets.forEach((planet) => {
           p.push();
-          p.translate(star.x, star.y);
-          p.noFill();
-          p.stroke(80, 91, 110, 75);
-          p.ellipse(0, 0, planet.orbit * 0.54, planet.orbit * 0.54);
-          p.push();
+          p.translate(star.x, 180 - star.y);
           p.rotate(-p.radians(planet.angle));
-          p.translate(planet.orbit * 0.27, 0);
+          p.translate(planet.orbit, 0);
           p.noStroke();
           p.fill(planet.color);
-          p.ellipse(0, 0, 5, 5);
-          p.pop();
+          p.circle(0, 0, 8);
           p.pop();
         });
       }
       p.noStroke();
-      if (star === state.selected) p.fill(40, 175, 95);
+      if (star === state.selected) p.fill(0.1, 1, 0.1);
       else p.fill(star.color);
-      p.ellipse(star.x, star.y, star.radius * 0.56, star.radius * 0.56);
+      p.circle(star.x, 180 - star.y, star.radius);
     });
   }, {
     label: "Draggable stars with orbiting planets",
     setup: (p) => {
+      p.colorMode(p.RGB, 1, 1, 1);
       const stars = [];
-      for (let i = 0; i < 5; i += 1) {
-        stars.push(makeStar(p, 32 + i * 58, 46 + (i % 2) * 75));
-      }
       return {
         stars,
         selected: null,
@@ -558,14 +556,14 @@
         animated: true,
         fps: 30,
         point(p) {
-          return [p.mouseX * 300 / p.width, p.mouseY * 180 / p.height];
+          return [p.mouseX * 300 / p.width, 180 - p.mouseY * 180 / p.height];
         },
         pointerPressed(p) {
           const [x, y] = this.point(p);
-          this.selected = this.stars.slice().reverse().find((star) => {
+          this.selected = this.stars.find((star) => {
             const dx = x - star.x;
             const dy = y - star.y;
-            return dx * dx + dy * dy <= (star.radius * 0.28 + 7) ** 2;
+            return dx * dx + dy * dy < star.radius ** 2;
           }) || null;
           if (!this.selected) {
             this.selected = makeStar(p, x, y);
@@ -583,9 +581,13 @@
         },
         afterDraw() {
           if (this.running) {
-            this.stars.forEach((star) => star.planets.forEach((planet) => {
-              planet.angle = (planet.angle + planet.speed) % 360;
-            }));
+            this.stars.forEach((star) => {
+              if (star !== this.selected) {
+                star.planets.forEach((planet) => {
+                  planet.angle = (planet.angle + planet.speed) % 360;
+                });
+              }
+            });
           }
         },
         action(action, instance) {
@@ -612,9 +614,8 @@
     },
   });
 
-  makeDemo("demo-blobs", (p, step, state) => {
-    if (state.fieldDirty) state.rebuildField();
-    const threshold = state.maxThreshold * (1 - step / 20);
+  makeDemo("demo-blobs", (p, _value, state) => {
+    const threshold = state.maxThreshold * (1 - state.step / 20);
     for (let index = 0; index < state.field.length; index += 1) {
       const offset = index * 4;
       if (state.field[index] < threshold) {
@@ -631,130 +632,82 @@
     }
     state.image.updatePixels();
     p.image(state.image, 0, 0, 300, 300);
-    if (state.drawingCircle) {
-      p.noFill();
-      p.stroke(255, 255, 255, 180);
-      p.ellipse(
-        state.drawingCircle.x,
-        state.drawingCircle.y,
-        state.drawingCircle.radius * 2,
-        state.drawingCircle.radius * 2,
-      );
-    }
   }, {
-    primary: "blobs-control",
-    label: "Interactive pixel-rendered implicit circles with adjustable density threshold",
-    format: (value) => `${value} / 18`,
+    label: "Implicit circles merging as threshold decreases",
     setup: (p, card) => {
-      const initialCircles = [
-        [48, 52, 33], [91, 65, 38], [139, 55, 34],
-        [48, 122, 34], [101, 128, 39], [148, 119, 32],
+      const resolution = 300;
+      const sourceSize = 600;
+      const circles = [
+        [100, 100, 50], [150, 150, 100], [350, 250, 150],
+        [450, 400, 200], [150, 450, 75], [250, 350, 150],
       ];
-      const thresholdControl = card.querySelector("#blobs-control");
-      if (reducedMotion) thresholdControl.value = "14";
-      const image = p.createImage(300, 300);
+      const field = new Float32Array(resolution * resolution);
+      for (let y = 0; y < resolution; y += 1) {
+        for (let x = 0; x < resolution; x += 1) {
+          let value = 0;
+          for (const [cx, cy, radius] of circles) {
+            const dx = x * sourceSize / resolution - cx;
+            const dy = sourceSize - 1 - y * sourceSize / resolution - cy;
+            value += Math.exp(2 * (1 - Math.hypot(dx, dy) / radius));
+          }
+          field[y * resolution + x] = value;
+        }
+      }
+      const image = p.createImage(resolution, resolution);
       image.loadPixels();
-      return {
+      const state = {
+        field,
         image,
-        circles: initialCircles.map(([x, y, radius]) => ({ x, y, radius })),
-        field: new Float32Array(300 * 300),
-        fieldDirty: true,
-        drawingCircle: null,
+        step: reducedMotion ? 18 : 0,
         maxThreshold: Math.exp(2),
         animated: !reducedMotion,
         fps: 6,
-        manual: reducedMotion,
-        point(p) {
-          return [p.mouseX * 300 / p.width, p.mouseY * 300 / p.height];
+        sync(_instance, demoCard) {
+          demoCard.querySelector("#blobs-value").textContent = `${this.step} / 18`;
+          const button = demoCard.querySelector('[data-demo-action="replay-blobs"]');
+          button.textContent = reducedMotion ? "Advance growth" : "Replay growth";
         },
-        rebuildField() {
-          this.field.fill(0);
-          for (let y = 0; y < 300; y += 1) {
-            for (let x = 0; x < 300; x += 1) {
-              let density = 0;
-              this.circles.forEach((circle) => {
-                const distance = Math.hypot(x - circle.x, 299 - y - circle.y);
-                density += Math.exp(2 * (1 - distance / circle.radius));
-              });
-              this.field[y * 300 + x] = density;
-            }
+        replay(instance) {
+          if (reducedMotion) {
+            this.step = this.step >= 18 ? 0 : this.step + 1;
+            instance.redraw();
+            this.sync(null, card);
+            return;
           }
-          this.fieldDirty = false;
+          this.step = 0;
+          this.animated = true;
+          instance.frameRate(6);
+          instance.loop();
+          instance.redraw();
+          this.sync(null, card);
         },
-        pointerPressed(p) {
-          const [x, y] = this.point(p);
-          this.drawingCircle = { x, y, radius: 1 };
-          this.circles.push(this.drawingCircle);
-          this.fieldDirty = true;
-          return false;
-        },
-        controlChanged(control, instance) {
-          this.manual = true;
-          if (control.id === "blobs-control") {
-            this.animated = false;
-            instance.noLoop();
-          }
-        },
-        pointerDragged(p) {
-          if (this.drawingCircle) {
-            const [x, y] = this.point(p);
-            this.drawingCircle.radius = Math.max(
-              1,
-              Math.min(150, Math.hypot(x - this.drawingCircle.x, y - this.drawingCircle.y)),
-            );
-            this.fieldDirty = true;
-          }
-          return false;
-        },
-        pointerReleased() {
-          if (this.drawingCircle?.radius < 4) {
-            this.circles.pop();
-            this.fieldDirty = true;
-          }
-          this.drawingCircle = null;
+        pointerPressed(_p) {
+          this.replay(p);
           return false;
         },
         keyPressed(p) {
-          if (p.keyCode === p.ENTER || p.keyCode === p.RETURN) {
-            this.circles.push({ x: 150, y: 150, radius: 25 });
-            this.fieldDirty = true;
+          if (p.keyCode === p.ENTER || p.keyCode === p.RETURN || p.key === " ") {
+            this.replay(p);
             return false;
           }
           return undefined;
         },
         action(action, instance) {
-          if (action === "reset-blobs") {
-            this.circles = initialCircles.map(([x, y, radius]) => ({ x, y, radius }));
-            this.drawingCircle = null;
-            this.fieldDirty = true;
-            const control = card.querySelector("#blobs-control");
-            if (reducedMotion) {
-              control.value = "14";
-              this.manual = true;
-              this.animated = false;
-              instance.noLoop();
-            } else {
-              control.value = "0";
-              this.manual = false;
-              this.animated = true;
-              instance.frameRate(6);
-              instance.loop();
-            }
-          }
+          if (action === "replay-blobs") this.replay(instance);
         },
-        afterDraw(p, sync) {
-          if (!this.animated || this.manual) return;
-          const control = card.querySelector("#blobs-control");
-          const current = Number(control.value);
-          if (current < 18) {
-            control.value = String(current + 1);
+        afterDraw(instance, sync) {
+          if (!this.animated) return;
+          if (this.step < 18) {
+            this.step += 1;
             sync();
           } else {
             this.animated = false;
-            p.noLoop();
+            instance.noLoop();
           }
         },
       };
+      state.sync(null, card);
+      return state;
     },
   });
 
@@ -974,8 +927,9 @@
         let blue = 0;
         for (let ky = 0; ky < kernelSize; ky += 1) {
           for (let kx = 0; kx < kernelSize; kx += 1) {
-            const sx = Math.max(0, Math.min(width - 1, x + kx - radius));
-            const sy = Math.max(0, Math.min(height - 1, y + ky - radius));
+            const sx = x + kx - radius;
+            const sy = y + radius - ky;
+            if (sx < 0 || sx >= width || sy < 0 || sy >= height) continue;
             const source = (sy * width + sx) * 4;
             const weight = kernel[ky * kernelSize + kx];
             red += image[source] * weight;
@@ -995,11 +949,18 @@
   }
 
   makeDemo("demo-filter", (p, stage, state) => {
+    if (!state.loaded) {
+      p.fill(...colors.ink);
+      p.textAlign(p.CENTER, p.CENTER);
+      p.textSize(12);
+      p.text(state.error ? "Could not load sample image" : "Loading sample image…", 150, 90);
+      return;
+    }
     const panels = [
-      { image: state.original, label: "1 Original", x: 8, y: 7 },
-      { image: state.blurred, label: "2 Gaussian blur", x: 154, y: 7 },
-      { image: state.highpass, label: "3 High-pass", x: 8, y: 99 },
-      { image: state.sobel, label: "4 Sobel edges", x: 154, y: 99 },
+      { image: state.original, label: "1 Original", x: 8, y: 4 },
+      { image: state.blurred, label: "2 Gaussian blur", x: 154, y: 4 },
+      { image: state.highpass, label: "3 High-pass", x: 8, y: 102 },
+      { image: state.sobel, label: "4 Sobel edges", x: 154, y: 102 },
     ];
     p.textSize(9);
     p.textAlign(p.CENTER, p.CENTER);
@@ -1007,63 +968,121 @@
       if (index >= stage) return;
       p.stroke(200);
       p.noFill();
-      p.rect(panel.x, panel.y, 138, 82);
+      p.rect(panel.x, panel.y, 138, 94);
       p.noStroke();
       p.fill(...colors.ink);
       p.text(panel.label, panel.x + 69, panel.y + 8);
-      p.image(panel.image, panel.x + 14, panel.y + 15, 110, 62);
+      const imageWidth = 112;
+      const imageHeight = imageWidth * panel.image.height / panel.image.width;
+      p.image(panel.image, panel.x + 13, panel.y + 15, imageWidth, imageHeight);
     });
   }, {
     primary: "filter-control",
-    label: "Four-stage synthetic image filtering demonstration",
+    label: "Four-stage convolution filter sequence using the VIST272 shared toy image",
     format: (value) => `${value} / 4`,
     setup: (p) => {
-      const width = 48;
-      const height = 40;
-      const original = p.createImage(width, height);
-      original.loadPixels();
-      for (let y = 0; y < height; y += 1) {
-        for (let x = 0; x < width; x += 1) {
-          const offset = (y * width + x) * 4;
-          let rgb = [242, 232, 210];
-          if (x >= 5 && x <= 20 && y >= 7 && y <= 31) rgb = [185, 57, 48];
-          if ((x - 34) ** 2 + (y - 13) ** 2 < 72) rgb = [44, 131, 173];
-          if (x >= 25 && x <= 41 && y >= 25 && y <= 34) rgb = [232, 165, 55];
-          if (x === 23 || y === 21) rgb = [40, 53, 65];
-          original.pixels[offset] = rgb[0];
-          original.pixels[offset + 1] = rgb[1];
-          original.pixels[offset + 2] = rgb[2];
-          original.pixels[offset + 3] = 255;
+      const card = document.getElementById("demo-filter")?.closest(".demo-card");
+      const control = card?.querySelector("#filter-control");
+      const state = {
+        loaded: false,
+        error: false,
+        manual: reducedMotion,
+        animated: !reducedMotion,
+        fps: 2,
+        stage: reducedMotion ? 4 : 1,
+        original: null,
+        blurred: null,
+        highpass: null,
+        sobel: null,
+        sync(_instance, demoCard) {
+          demoCard.querySelector("#filter-value").textContent = `${this.stage} / 4`;
+          const slider = demoCard.querySelector("#filter-control");
+          slider.value = String(this.stage);
+        },
+        controlChanged(control, instance) {
+          this.manual = true;
+          this.animated = false;
+          this.stage = Number(control.value);
+          instance.noLoop();
+        },
+        afterDraw(instance, sync) {
+          if (this.error) {
+            this.animated = false;
+            instance.noLoop();
+            return;
+          }
+          if (!this.animated || !this.loaded) return;
+          if (this.stage < 4) {
+            this.stage += 1;
+            sync();
+          } else {
+            this.animated = false;
+            instance.noLoop();
+          }
+        },
+      };
+      if (control) control.value = String(state.stage);
+      p.loadImage("assets/demos/small-toys.png", (original) => {
+        const width = original.width;
+        const height = original.height;
+        original.loadPixels();
+        state.original = original;
+        const weights = [1, 6, 15, 20, 15, 6, 1];
+        const gaussian = weights.flatMap((y) => weights.map((x) => x * y));
+        const makeImage = (pixels) => {
+          const image = p.createImage(width, height);
+          image.loadPixels();
+          image.pixels.set(pixels);
+          image.updatePixels();
+          return image;
+        };
+        state.blurred = makeImage(convolve(original.pixels, width, height, gaussian, 7, 4096));
+        state.highpass = makeImage(convolve(
+          original.pixels,
+          width,
+          height,
+          [0, -1, 0, -1, 5, -1, 0, -1, 0],
+          3,
+          1,
+        ));
+        const horizontalEdges = convolve(
+          original.pixels,
+          width,
+          height,
+          [-1, 0, 1, -2, 0, 2, -1, 0, 1],
+          3,
+          1,
+          true,
+        );
+        const verticalEdges = convolve(
+          original.pixels,
+          width,
+          height,
+          [-1, -2, -1, 0, 0, 0, 1, 2, 1],
+          3,
+          1,
+          true,
+        );
+        const sobelPixels = new Uint8ClampedArray(width * height * 4);
+        for (let i = 0; i < sobelPixels.length; i += 4) {
+          sobelPixels[i] = Math.min(255, horizontalEdges[i] + verticalEdges[i]);
+          sobelPixels[i + 1] = Math.min(255, horizontalEdges[i + 1] + verticalEdges[i + 1]);
+          sobelPixels[i + 2] = Math.min(255, horizontalEdges[i + 2] + verticalEdges[i + 2]);
+          sobelPixels[i + 3] = 255;
         }
-      }
-      original.updatePixels();
-
-      const gaussian1D = [1, 6, 15, 20, 15, 6, 1];
-      const gaussian = [];
-      gaussian1D.forEach((y) => gaussian1D.forEach((x) => gaussian.push(x * y)));
-      const blurred = p.createImage(width, height);
-      blurred.loadPixels();
-      blurred.pixels.set(convolve(original.pixels, width, height, gaussian, 7, 4096));
-      blurred.updatePixels();
-      const highKernel = [-1, -1, -1, -1, 9, -1, -1, -1, -1];
-      const highpass = p.createImage(width, height);
-      highpass.loadPixels();
-      highpass.pixels.set(convolve(original.pixels, width, height, highKernel, 3, 1));
-      highpass.updatePixels();
-      const sobelX = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
-      const sobelY = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
-      const edgeX = convolve(original.pixels, width, height, sobelX, 3, 1, true);
-      const edgeY = convolve(original.pixels, width, height, sobelY, 3, 1, true);
-      const sobel = p.createImage(width, height);
-      sobel.loadPixels();
-      for (let i = 0; i < sobel.pixels.length; i += 4) {
-        sobel.pixels[i] = Math.min(255, edgeX[i] + edgeY[i]);
-        sobel.pixels[i + 1] = Math.min(255, edgeX[i + 1] + edgeY[i + 1]);
-        sobel.pixels[i + 2] = Math.min(255, edgeX[i + 2] + edgeY[i + 2]);
-        sobel.pixels[i + 3] = 255;
-      }
-      sobel.updatePixels();
-      return { original, blurred, highpass, sobel };
+        state.sobel = makeImage(sobelPixels);
+        state.loaded = true;
+        state.sync(null, card);
+        if (state.animated) {
+          p.frameRate(2);
+          p.loop();
+        }
+        p.redraw();
+      }, (error) => {
+        state.error = error || true;
+        p.redraw();
+      });
+      return state;
     },
   });
 })();

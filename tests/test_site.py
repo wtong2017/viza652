@@ -73,8 +73,8 @@ class SiteTest(unittest.TestCase):
     def test_all_challenge_examples_have_controls_without_material_links(self):
         self.assertEqual(re.findall(r"<span>Challenge (\d+)</span>", self.page),
                          [str(number) for number in range(1, 11)])
-        self.assertEqual(len(re.findall(r'<div class="demo-canvas(?: demo-canvas-square)?" id="demo-', self.page)), 10)
-        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 7)
+        self.assertEqual(len(re.findall(r'<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-', self.page)), 10)
+        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 6)
         for control in ("polygon-mode", "polygon-colors", "procedural-points"):
             with self.subTest(control=control):
                 self.assertIn(f'id="{control}"', self.page)
@@ -89,13 +89,18 @@ class SiteTest(unittest.TestCase):
 
     def test_examples_are_source_grounded_and_do_not_claim_solution_status(self):
         demos = (ROOT / "demos.js").read_text(encoding="utf-8")
-        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - distance / circle.radius))",
-                       "maxThreshold * (1 - step / 20)", "rgbToHsv", "sobelX",
-                       "gaussian1D", "IntersectionObserver", "orbit - radius * 2 + orbit / 5"):
+        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - Math.hypot(dx, dy) / radius))",
+                       "maxThreshold * (1 - state.step / 20)", "rgbToHsv",
+                       "weights = [1, 6, 15, 20, 15, 6, 1]", "IntersectionObserver",
+                       "orbit - radius * 2 + orbit / 5", "[100, 100, 50]", "[450, 400, 200]",
+                       "assets/demos/small-toys.png", "[-1, 0, 1, -2, 0, 2, -1, 0, 1]",
+                       "[0, -1, 0, -1, 5, -1, 0, -1, 0]"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, demos)
         self.assertIn("independent p5.js sketch", self.page)
-        self.assertIn("synthetic original", self.page)
+        self.assertIn("shared image-filter sequence", self.page)
+        self.assertTrue((ROOT / "assets/demos/small-toys.png").is_file())
+        self.assertIn("Challenges 5", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
