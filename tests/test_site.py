@@ -87,7 +87,7 @@ class SiteTest(unittest.TestCase):
         self.assertFalse(any("/Challenges/" in link for link in self.site.links))
         self.assertNotIn("Challenge materials", self.page)
         self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js", self.page)
-        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js"'))
+        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js?v=pointer-fix"'))
         self.assertNotIn("<svg id=\"demo-", self.page)
         self.assertNotIn("calendar-topic-note", self.page)
         self.assertNotIn("Suggested topic", self.page)

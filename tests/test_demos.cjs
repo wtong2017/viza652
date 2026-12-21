@@ -248,7 +248,7 @@ function createHarness(reducedMotion = true, autoObserve = true) {
 test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js"/);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=pointer-fix"/);
   assert.doesNotMatch(html, /<svg id="demo-/);
   assert.doesNotMatch(html, /\/Challenges\/Challenge/);
 
@@ -358,7 +358,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   drawing.keyPressed();
   drawing.mouseX = 90;
   drawing.mouseY = 50;
-  drawing.mousePressed();
+  drawing.mousePressed({ target: drawing.canvas });
   drawing.mouseX = 135;
   drawing.mouseY = 90;
   drawing.mouseDragged();
@@ -369,7 +369,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   drawing.keyPressed();
   drawing.mouseX = 120;
   drawing.mouseY = 65;
-  drawing.mousePressed();
+  drawing.mousePressed({ target: drawing.canvas });
   drawing.key = "h";
   drawing.keyPressed();
   drawing.key = "i";
@@ -389,7 +389,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   assert.equal(orbit.looping, true, "orbit animation can be resumed with a button");
   orbit.mouseX = 150;
   orbit.mouseY = 90;
-  orbit.mousePressed();
+  orbit.mousePressed({ target: orbit.canvas });
   orbit.draw();
   assert.equal(orbit.translateCalls, 0, "selected stars hide planets while being moved");
   orbit.mouseX = 165;
@@ -417,7 +417,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   assert.equal(blobsCard.querySelector("#blobs-value").textContent, "1 / 18");
   blobs.mouseX = 80;
   blobs.mouseY = 80;
-  blobs.mousePressed();
+  blobs.mousePressed({ target: blobs.canvas });
   blobs.draw();
   assert.ok(blobs.imageCalls > 1, "clicking the canvas replays the growth animation");
   const color = instances[8];
@@ -456,4 +456,26 @@ test("a control changed before its lazy canvas mounts retains its value", async 
   assert.equal(control.value, "3");
   assert.equal(harness.cards.get("filter").output.textContent, "3 / 4");
   assert.equal(harness.instances[0].looping, false);
+});
+
+test("canvas pointer handlers never cancel slider or other canvas interactions", async () => {
+  const { instances, controls } = await createHarness();
+  const drawing = instances[3];
+  const orbit = instances[4];
+  const blobs = instances[5];
+  const slider = controls.get("sorting-control");
+  for (const p of instances) {
+    assert.equal(p.mousePressed({ target: slider }), true, "slider presses retain native behavior");
+    assert.equal(p.mouseDragged(), true, "slider drags retain native behavior");
+    assert.equal(p.mouseReleased(), true, "slider releases retain native behavior");
+  }
+  assert.equal(orbit.mousePressed({ target: drawing.canvas }), true, "other canvases do not activate this sketch");
+  assert.equal(blobs.mousePressed({ target: drawing.canvas }), true, "other canvases do not replay this sketch");
+  drawing.mouseX = 25;
+  drawing.mouseY = 25;
+  assert.equal(drawing.mousePressed({ target: drawing.canvas }), false);
+  drawing.mouseX = 50;
+  assert.equal(drawing.mouseDragged(), false, "drag remains active outside the canvas");
+  assert.equal(drawing.mouseReleased(), false);
+  assert.equal(drawing.mouseDragged(), true, "release ends the active drag");
 });

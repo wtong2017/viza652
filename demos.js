@@ -96,14 +96,23 @@
           p.resizeCanvas(width, height);
           p.redraw();
         };
+        let pointerActive = false;
         const handlePointer = (callback) => {
           const result = callback?.call(state, p);
           if (result !== undefined) p.redraw();
           return result ?? true;
         };
-        p.mousePressed = () => handlePointer(state?.pointerPressed);
-        p.mouseDragged = () => handlePointer(state?.pointerDragged);
-        p.mouseReleased = () => handlePointer(state?.pointerReleased);
+        p.mousePressed = (event) => {
+          if (event.target !== p.canvas || !state?.pointerPressed) return true;
+          pointerActive = true;
+          return handlePointer(state.pointerPressed);
+        };
+        p.mouseDragged = () => pointerActive ? handlePointer(state?.pointerDragged) : true;
+        p.mouseReleased = () => {
+          if (!pointerActive) return true;
+          pointerActive = false;
+          return handlePointer(state?.pointerReleased);
+        };
         p.keyPressed = (event) => {
           if (document.activeElement !== p.canvas) return true;
           const handled = state?.keyPressed?.(p, event, sync);
