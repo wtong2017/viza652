@@ -13,6 +13,19 @@
   ]);
   const dateFromKey = key => new Date(`${key}T00:00:00Z`);
   const dateKey = date => date.toISOString().slice(0, 10);
+  const weeklyTopics = [
+    "Introduction to Python", "Introduction to Processing",
+    "Coordinates, vectors and trigonometry", "Affine transformations",
+    "Matrices and linear algebra", "Interactive graphics",
+    "3D transformations and projections", "Parametric and implicit functions",
+    "Lines and curves", "Interpolation", "Procedural generation and animation",
+    "Pixels and color", "Raster and vector graphics",
+    "Image filtering and convolution", "Review and Maya scripting"
+  ];
+  function topicFor(date) {
+    const week = Math.floor((dateFromKey(date) - dateFromKey(firstDay)) / (7 * 24 * 60 * 60 * 1000));
+    return weeklyTopics[week];
+  }
   const meetings = [];
   for (const date = dateFromKey(firstDay); date <= dateFromKey(lastDay); date.setUTCDate(date.getUTCDate() + 1)) {
     const key = dateKey(date);
@@ -22,37 +35,8 @@
     }
   }
 
-  function calendarFile(now = new Date()) {
-    const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    const lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VIZA 652//Fall 2026//EN",
-      "CALSCALE:GREGORIAN", "X-WR-CALNAME:VIZA 652 Fall 2026",
-      "BEGIN:VTIMEZONE", "TZID:America/Chicago",
-      "BEGIN:DAYLIGHT", "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU",
-      "TZOFFSETFROM:-0600", "TZOFFSETTO:-0500", "TZNAME:CDT", "END:DAYLIGHT",
-      "BEGIN:STANDARD", "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU",
-      "TZOFFSETFROM:-0500", "TZOFFSETTO:-0600", "TZNAME:CST", "END:STANDARD", "END:VTIMEZONE"
-    ];
-    for (const date of meetings) {
-      const day = date.replace(/-/g, "");
-      lines.push(
-        "BEGIN:VEVENT", `UID:viza652-${day}@wtong2017.github.io`, `DTSTAMP:${stamp}`,
-        `DTSTART;TZID=America/Chicago:${day}T100500`,
-        `DTEND;TZID=America/Chicago:${day}T113500`,
-        "SUMMARY:VIZA 652", "LOCATION:2PKR 2R",
-        "END:VEVENT"
-      );
-    }
-    lines.push("END:VCALENDAR");
-    return `${lines.map(line => {
-      const parts = [line.slice(0, 75)];
-      for (let offset = 75; offset < line.length; offset += 74) parts.push(` ${line.slice(offset, offset + 74)}`);
-      return parts.join("\r\n");
-    }).join("\r\n")}\r\n`;
-  }
-
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { meetings, markers, calendarFile };
+    module.exports = { meetings, markers, topicFor };
   }
   if (typeof document === "undefined") return;
 
@@ -96,7 +80,11 @@
           if (meetingDates.has(key)) {
             const event = document.createElement("span");
             event.className = "calendar-event";
-            event.textContent = "VIZA 652 · 10:05–11:35 a.m. · 2PKR 2R";
+            event.textContent = "VIZA 652 · 10:05–11:35 a.m. · 2PKR 2R ";
+            const topic = document.createElement("span");
+            topic.className = "calendar-event-topic";
+            topic.textContent = topicFor(key);
+            event.append(topic);
             cell.append(event);
           }
         }
@@ -111,13 +99,5 @@
 
   previous.addEventListener("click", () => { if (month > 7) { month--; render(); } });
   next.addEventListener("click", () => { if (month < 11) { month++; render(); } });
-  document.getElementById("calendar-download").addEventListener("click", () => {
-    const url = URL.createObjectURL(new Blob([calendarFile()], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "viza652-fall-2026.ics";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
   render();
 })();

@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const vm = require("node:vm");
-const { meetings, markers, calendarFile } = require("../calendar.js");
+const { meetings, markers, topicFor } = require("../calendar.js");
 
 test("meetings cover only instructional Tuesdays and Thursdays", () => {
   assert.equal(meetings.length, 28);
@@ -21,17 +21,14 @@ test("meetings cover only instructional Tuesdays and Thursdays", () => {
   assert.equal(markers.get("2026-12-01").kind, "redefined");
 });
 
-test("download contains exactly the same meetings and Chicago local times", () => {
-  const ics = calendarFile(new Date("2026-12-19T00:00:00Z"));
-  const starts = [...ics.matchAll(/^DTSTART;TZID=America\/Chicago:(\d{8})T100500\r$/gm)].map(match => match[1]);
-  assert.deepEqual(starts, meetings.map(date => date.replace(/-/g, "")));
-  assert.equal((ics.match(/^DTEND;TZID=America\/Chicago:\d{8}T113500\r$/gm) || []).length, 28);
-  assert.equal((ics.match(/^LOCATION:2PKR 2R\r$/gm) || []).length, 28);
-  assert.match(ics, /BEGIN:VTIMEZONE\r\nTZID:America\/Chicago/);
-  const unfolded = ics.replace(/\r\n /g, "");
-  assert.doesNotMatch(unfolded, /DESCRIPTION:|suggested|illustrative|topic/i);
-  assert.ok(ics.split("\r\n").every(line => Buffer.byteLength(line) <= 75));
-  assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
+test("topics follow syllabus weeks rather than individual meeting indices", () => {
+  assert.equal(topicFor("2026-08-25"), "Introduction to Python");
+  assert.equal(topicFor("2026-08-27"), "Introduction to Python");
+  assert.equal(topicFor("2026-09-01"), "Introduction to Processing");
+  assert.equal(topicFor("2026-12-03"), "Review and Maya scripting");
+  assert.ok(meetings.every(date => topicFor(date)));
+  const source = readFileSync(require.resolve("../calendar.js"), "utf8");
+  assert.doesNotMatch(source, /calendarFile|calendar-download|text\/calendar|\.ics|suggested/i);
 });
 
 test("calendar navigation renders break and redefined days without meetings", () => {
@@ -49,7 +46,7 @@ test("calendar navigation renders break and redefined days without meetings", ()
     click() { this.listeners.click(); }
   }
   const elements = Object.fromEntries(
-    ["calendar-grid", "calendar-month", "calendar-previous", "calendar-next", "calendar-download"]
+    ["calendar-grid", "calendar-month", "calendar-previous", "calendar-next"]
       .map(id => [id, new Element()])
   );
   const document = {
@@ -64,8 +61,10 @@ test("calendar navigation renders break and redefined days without meetings", ()
     .flatMap(row => row.children).find(item => item.dataset.date === key);
   assert.equal(previous.disabled, true);
   assert.match(cell("2026-08-25").children.at(-1).textContent, /10:05–11:35/);
-  assert.equal(cell("2026-08-25").children.at(-1).children.length, 0);
+  assert.equal(cell("2026-08-25").children.at(-1).children[0].textContent, "Introduction to Python");
+  assert.equal(cell("2026-08-27").children.at(-1).children[0].textContent, "Introduction to Python");
   next.click();
+  assert.equal(cell("2026-09-01").children.at(-1).children[0].textContent, "Introduction to Processing");
   next.click();
   next.click();
   assert.equal(elements["calendar-month"].textContent, "November 2026");
