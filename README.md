@@ -11,7 +11,8 @@ The wordmark is text, not an official university logo.
 
 Open `index.html` in a browser, or serve this directory with
 `python3 -m http.server 8000` and visit `http://localhost:8000`.
-No build step or dependencies are required. Run `python3 -m unittest discover -s tests`
+No build step or local dependencies are required. The interactive examples
+load p5.js 1.7.0 from cdnjs. Run `python3 -m unittest discover -s tests`
 and `node --test tests/*.cjs` for the calendar and interactive example checks.
 The course overview summarizes the source syllabus. The Fall 2026 calendar
 uses the supplied Tuesday/Thursday meeting time and the linked College
@@ -21,9 +22,11 @@ downloaded calendar does not automatically sync changes. Suggested calendar
 topics are mapped by week from the older syllabus and are not a confirmed
 Fall 2026 sequence. The downloadable events carry the same caveat.
 
-The ten slider-based graphics are independent illustrations inspired by
-the challenge topics, not assignment instructions or solutions. They use
-local JavaScript and SVG, work with a keyboard, and need no third-party library.
+The ten p5.js canvas sketches are independent illustrations inspired by the
+challenge topics, not assignment instructions or solutions. Sliders and
+canvas interactions support keyboard input; canvases resize with their cards.
+Challenge 4 also supports pointer and touch drawing. The orbit sketch respects
+reduced-motion preferences and can be paused or resumed from its focused canvas.
 
 The materials repository is private; its syllabus link requires a GitHub
 account with access. The syllabus contains conflicting

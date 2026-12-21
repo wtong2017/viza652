@@ -57,70 +57,80 @@
     <section id="examples" class="examples-section section" aria-labelledby="examples-title">
       <div class="section-heading">
         <div><div class="section-kicker">Assignment examples</div><h2 id="examples-title">Explore the<br><em>ideas.</em></h2></div>
-        <p>Try independent illustrations of ideas from the programming challenges. These are not assignment instructions or expected solutions.</p>
+        <p>Explore each challenge topic through an independent p5.js sketch. These browser examples are not assignment instructions or expected solutions.</p>
       </div>
       <p class="examples-note">Use the sliders to explore each illustration.</p>
       <noscript><p class="examples-note">Enable JavaScript to use the interactive examples.</p></noscript>
       <div class="demo-grid">
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 1</span><h3>Sorting squares</h3></div>
-          <svg id="demo-sorting" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
-          <label for="sorting-control">Ordering <output id="sorting-value" for="sorting-control">Mixed</output></label>
-          <input id="sorting-control" type="range" min="0" max="1" value="0" step="1" disabled>
+          <div class="demo-canvas" id="demo-sorting"></div>
+          <p class="demo-card-hint" id="sorting-hint">Move through bubble-sort comparisons with the slider; use arrow keys when the sketch is focused.</p>
+          <label for="sorting-control">Sort steps <output id="sorting-value" for="sorting-control">0 / 10</output></label>
+          <input id="sorting-control" type="range" min="0" max="10" value="0" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 2</span><h3>Regular polygons</h3></div>
-          <svg id="demo-polygon" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-polygon"></div>
+          <p class="demo-card-hint" id="polygon-hint">Change the number of sides to explore regular polygon geometry.</p>
           <label for="polygon-control">Sides <output id="polygon-value" for="polygon-control">5</output></label>
-          <input id="polygon-control" type="range" min="3" max="12" value="5" disabled>
+          <input id="polygon-control" type="range" min="3" max="12" value="5" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 3</span><h3>Transformations</h3></div>
-          <svg id="demo-transform" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-transform"></div>
+          <p class="demo-card-hint" id="transform-hint">Rotate a square around its center; the dashed outline shows its starting orientation.</p>
           <label for="transform-control">Rotation <output id="transform-value" for="transform-control">30°</output></label>
-          <input id="transform-control" type="range" min="0" max="180" value="30" disabled>
+          <input id="transform-control" type="range" min="0" max="180" value="30" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 4</span><h3>Drawing</h3></div>
-          <svg id="demo-drawing" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
-          <label for="drawing-control">Stroke progress <output id="drawing-value" for="drawing-control">60%</output></label>
-          <input id="drawing-control" type="range" min="0" max="100" value="60" disabled>
+          <div class="demo-canvas" id="demo-drawing"></div>
+          <p class="demo-card-hint" id="drawing-hint">Draw with a pointer or touch. Focus the sketch and press Enter to clear; use the slider to change brush size.</p>
+          <label for="drawing-control">Brush size <output id="drawing-value" for="drawing-control">8 px</output></label>
+          <input id="drawing-control" type="range" min="2" max="24" value="8" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 5</span><h3>Orbits</h3></div>
-          <svg id="demo-orbit" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
-          <label for="orbit-control">Orbit angle <output id="orbit-value" for="orbit-control">45°</output></label>
-          <input id="orbit-control" type="range" min="0" max="360" value="45" disabled>
+          <div class="demo-canvas" id="demo-orbit"></div>
+          <p class="demo-card-hint" id="orbit-hint">Adjust the starting angle. Focus the sketch and press Space or Enter to pause or resume motion.</p>
+          <label for="orbit-control">Starting angle <output id="orbit-value" for="orbit-control">45°</output></label>
+          <input id="orbit-control" type="range" min="0" max="360" value="45" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 6</span><h3>Blobby shapes</h3></div>
-          <svg id="demo-blobs" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
-          <label for="blobs-control">Separation <output id="blobs-value" for="blobs-control">80</output></label>
-          <input id="blobs-control" type="range" min="30" max="150" value="80" disabled>
+          <div class="demo-canvas" id="demo-blobs"></div>
+          <p class="demo-card-hint" id="blobs-hint">Move the two implicit fields together or apart to change their combined contour.</p>
+          <label for="blobs-control">Field separation <output id="blobs-value" for="blobs-control">80</output></label>
+          <input id="blobs-control" type="range" min="30" max="150" value="80" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 7</span><h3>Bézier curves</h3></div>
-          <svg id="demo-curve" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-curve"></div>
+          <p class="demo-card-hint" id="curve-hint">Move the control point to reshape a quadratic Bézier curve.</p>
           <label for="curve-control">Control point vertical position <output id="curve-value" for="curve-control">90</output></label>
-          <input id="curve-control" type="range" min="20" max="160" value="90" disabled>
+          <input id="curve-control" type="range" min="20" max="160" value="90" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 8</span><h3>Procedural animation</h3></div>
-          <svg id="demo-procedural" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-procedural"></div>
+          <p class="demo-card-hint" id="procedural-hint">Adjust the phase to see a repeated wave pattern shift across the canvas.</p>
           <label for="procedural-control">Animation phase <output id="procedural-value" for="procedural-control">45°</output></label>
-          <input id="procedural-control" type="range" min="0" max="360" value="45" disabled>
+          <input id="procedural-control" type="range" min="0" max="360" value="45" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 9</span><h3>Color and hue</h3></div>
-          <svg id="demo-color" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-color"></div>
+          <p class="demo-card-hint" id="color-hint">Change the hue to compare related colors at different lightness values.</p>
           <label for="color-control">Hue <output id="color-value" for="color-control">0°</output></label>
-          <input id="color-control" type="range" min="0" max="360" value="0" disabled>
+          <input id="color-control" type="range" min="0" max="360" value="0" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 10</span><h3>Image filtering</h3></div>
-          <svg id="demo-filter" class="demo-art" viewBox="0 0 300 180" aria-hidden="true"></svg>
+          <div class="demo-canvas" id="demo-filter"></div>
+          <p class="demo-card-hint" id="filter-hint">Compare a small pixel pattern with its box-blurred version.</p>
           <label for="filter-control">Blur strength <output id="filter-value" for="filter-control">50%</output></label>
-          <input id="filter-control" type="range" min="0" max="100" value="50" disabled>
+          <input id="filter-control" type="range" min="0" max="100" value="50" step="1">
         </article>
       </div>
     </section>
@@ -153,6 +163,7 @@
   </main>
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
   <script src="calendar.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js" defer></script>
   <script src="demos.js" defer></script>
 </body>
 </html>

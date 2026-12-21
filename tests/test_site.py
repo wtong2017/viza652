@@ -76,6 +76,9 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 10)
         self.assertFalse(any("/Challenges/" in link for link in self.site.links))
         self.assertNotIn("Challenge materials", self.page)
+        self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js", self.page)
+        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js"'))
+        self.assertNotIn("<svg id=\"demo-", self.page)
 
 
 if __name__ == "__main__":
