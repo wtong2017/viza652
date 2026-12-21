@@ -22,11 +22,15 @@ downloaded calendar does not automatically sync changes. Suggested calendar
 topics are mapped by week from the older syllabus and are not a confirmed
 Fall 2026 sequence. The downloadable events carry the same caveat.
 
-The ten p5.js canvas sketches are independent illustrations inspired by the
-challenge topics, not assignment instructions or solutions. Sliders and
-canvas interactions support keyboard input; canvases resize with their cards.
-Challenge 4 also supports pointer and touch drawing. The orbit sketch respects
-reduced-motion preferences and can be paused or resumed from its focused canvas.
+The ten p5.js sketches independently translate mechanics from the available
+challenge sources: square sorting, oriented regular polygons, affine star
+transforms, a drawing surface, orbiting systems, pixel-density metaballs,
+cubic Bézier curves, jittered procedural transforms, an HSV wheel, and image
+convolution. They are interactive demonstrations, not assignment instructions
+or solutions; the image-filtering example uses a generated sample image. Sliders,
+selects, tool buttons, pointer/touch gestures, and keyboard shortcuts are
+available as appropriate to each sketch. Canvases resize with their cards, and
+the animated examples respect reduced-motion preferences.
 
 The materials repository is private; its syllabus link requires a GitHub
 account with access. The syllabus contains conflicting

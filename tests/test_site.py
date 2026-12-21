@@ -73,12 +73,28 @@ class SiteTest(unittest.TestCase):
     def test_all_challenge_examples_have_controls_without_material_links(self):
         self.assertEqual(re.findall(r"<span>Challenge (\d+)</span>", self.page),
                          [str(number) for number in range(1, 11)])
-        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 10)
+        self.assertEqual(len(re.findall(r'<div class="demo-canvas(?: demo-canvas-square)?" id="demo-', self.page)), 10)
+        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 7)
+        for control in ("polygon-mode", "polygon-colors", "procedural-points"):
+            with self.subTest(control=control):
+                self.assertIn(f'id="{control}"', self.page)
+        for interaction in ("data-demo-mode=", "data-demo-color=", "data-demo-action="):
+            with self.subTest(interaction=interaction):
+                self.assertIn(interaction, self.page)
         self.assertFalse(any("/Challenges/" in link for link in self.site.links))
         self.assertNotIn("Challenge materials", self.page)
         self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js", self.page)
         self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js"'))
         self.assertNotIn("<svg id=\"demo-", self.page)
+
+    def test_examples_are_source_grounded_and_do_not_claim_solution_status(self):
+        demos = (ROOT / "demos.js").read_text(encoding="utf-8")
+        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - distance / radius))",
+                       "rgbToHsv", "sobelX", "gaussian1D", "IntersectionObserver"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, demos)
+        self.assertIn("independent p5.js sketch", self.page)
+        self.assertIn("synthetic original", self.page)
 
 
 if __name__ == "__main__":

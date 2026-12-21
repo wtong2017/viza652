@@ -59,78 +59,84 @@
         <div><div class="section-kicker">Assignment examples</div><h2 id="examples-title">Explore the<br><em>ideas.</em></h2></div>
         <p>Explore each challenge topic through an independent p5.js sketch. These browser examples are not assignment instructions or expected solutions.</p>
       </div>
-      <p class="examples-note">Use the sliders to explore each illustration.</p>
+      <p class="examples-note">Use each sketch’s controls, keyboard shortcuts, or pointer gestures to explore the concepts.</p>
       <noscript><p class="examples-note">Enable JavaScript to use the interactive examples.</p></noscript>
       <div class="demo-grid">
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 1</span><h3>Sorting squares</h3></div>
           <div class="demo-canvas" id="demo-sorting"></div>
-          <p class="demo-card-hint" id="sorting-hint">Move through bubble-sort comparisons with the slider; use arrow keys when the sketch is focused.</p>
+          <p class="demo-card-hint" id="sorting-hint">Step through adjacent comparisons as the squares move into ascending order.</p>
           <label for="sorting-control">Sort steps <output id="sorting-value" for="sorting-control">0 / 10</output></label>
           <input id="sorting-control" type="range" min="0" max="10" value="0" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 2</span><h3>Regular polygons</h3></div>
           <div class="demo-canvas" id="demo-polygon"></div>
-          <p class="demo-card-hint" id="polygon-hint">Change the number of sides to explore regular polygon geometry.</p>
-          <label for="polygon-control">Sides <output id="polygon-value" for="polygon-control">5</output></label>
+          <p class="demo-card-hint" id="polygon-hint">Add centered polygons. Mode 1 puts a vertex at the bottom; mode 2 makes the bottom edge horizontal.</p>
+          <label for="polygon-control">Sides in next polygon <output id="polygon-value" for="polygon-control">5</output></label>
           <input id="polygon-control" type="range" min="3" max="12" value="5" step="1">
+          <div class="demo-form-row"><label for="polygon-mode">Orientation</label><select id="polygon-mode"><option value="1">Mode 1 · bottom vertex</option><option value="2">Mode 2 · flat bottom</option></select></div>
+          <div class="demo-form-row"><label for="polygon-colors">Colors</label><select id="polygon-colors"><option value="random">Random</option><option value="fixed">Fixed palette</option></select></div>
+          <button class="demo-action" type="button" data-demo-action="add-polygon">Add polygon</button>
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 3</span><h3>Transformations</h3></div>
-          <div class="demo-canvas" id="demo-transform"></div>
-          <p class="demo-card-hint" id="transform-hint">Rotate a square around its center; the dashed outline shows its starting orientation.</p>
-          <label for="transform-control">Rotation <output id="transform-value" for="transform-control">30°</output></label>
-          <input id="transform-control" type="range" min="0" max="180" value="30" step="1">
+          <div class="demo-heading"><span>Challenge 3</span><h3>Procedural transforms</h3></div>
+          <div class="demo-canvas demo-canvas-square" id="demo-transform" data-aspect="square"></div>
+          <p class="demo-card-hint" id="transform-hint">Reveal the 40-step five-point star spiral; each copy scales, rotates, translates, and blends toward its final color.</p>
+          <label for="transform-control">Frames <output id="transform-value" for="transform-control">40 / 40</output></label>
+          <input id="transform-control" type="range" min="0" max="40" value="40" step="1">
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 4</span><h3>Drawing</h3></div>
+          <div class="demo-heading"><span>Challenge 4</span><h3>Drawing application</h3></div>
           <div class="demo-canvas" id="demo-drawing"></div>
-          <p class="demo-card-hint" id="drawing-hint">Draw with a pointer or touch. Focus the sketch and press Enter to clear; use the slider to change brush size.</p>
-          <label for="drawing-control">Brush size <output id="drawing-value" for="drawing-control">8 px</output></label>
-          <input id="drawing-control" type="range" min="2" max="24" value="8" step="1">
+          <p class="demo-card-hint" id="drawing-hint">Choose a tool, then draw. Keyboard shortcuts: S sketch, R rectangle, C circle, T text; Enter finishes text, Backspace edits it.</p>
+          <div class="demo-button-row" role="group" aria-label="Drawing tools">
+            <button type="button" data-demo-mode="sketch" aria-pressed="true">Sketch (S)</button><button type="button" data-demo-mode="rect" aria-pressed="false">Rectangle (R)</button><button type="button" data-demo-mode="circle" aria-pressed="false">Circle (C)</button><button type="button" data-demo-mode="text" aria-pressed="false">Text (T)</button>
+          </div>
+          <div class="demo-button-row demo-color-row" role="group" aria-label="Drawing colors">
+            <button type="button" data-demo-color="red" aria-label="Red" aria-pressed="false"></button><button type="button" data-demo-color="green" aria-label="Green" aria-pressed="false"></button><button type="button" data-demo-color="blue" aria-label="Blue" aria-pressed="false"></button><button type="button" data-demo-color="black" aria-label="Black" aria-pressed="true"></button>
+          </div>
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 5</span><h3>Orbits</h3></div>
+          <div class="demo-heading"><span>Challenge 5</span><h3>Stars and planets</h3></div>
           <div class="demo-canvas" id="demo-orbit"></div>
-          <p class="demo-card-hint" id="orbit-hint">Adjust the starting angle. Focus the sketch and press Space or Enter to pause or resume motion.</p>
-          <label for="orbit-control">Starting angle <output id="orbit-value" for="orbit-control">45°</output></label>
-          <input id="orbit-control" type="range" min="0" max="360" value="45" step="1">
+          <p class="demo-card-hint" id="orbit-hint">Click empty space to add a random sun and orbiting planets. Select a sun and drag it. Press Enter to add one at center.</p>
+          <div class="demo-button-row"><button class="demo-action" type="button" data-demo-action="add-star">Add star</button><button class="demo-action" type="button" data-demo-action="toggle-motion" aria-pressed="false">Resume orbit motion</button></div>
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 6</span><h3>Blobby shapes</h3></div>
-          <div class="demo-canvas" id="demo-blobs"></div>
-          <p class="demo-card-hint" id="blobs-hint">Move the two implicit fields together or apart to change their combined contour.</p>
-          <label for="blobs-control">Field separation <output id="blobs-value" for="blobs-control">80</output></label>
-          <input id="blobs-control" type="range" min="30" max="150" value="80" step="1">
+          <div class="demo-heading"><span>Challenge 6</span><h3>Metaballs</h3></div>
+          <div class="demo-canvas demo-canvas-square" id="demo-blobs" data-aspect="square"></div>
+          <p class="demo-card-hint" id="blobs-hint">Six circle densities combine per pixel. Move the slider forward to lower the threshold and watch the implicit shapes grow and merge.</p>
+          <label for="blobs-control">Threshold step <output id="blobs-value" for="blobs-control">30 / 40</output></label>
+          <input id="blobs-control" type="range" min="0" max="40" value="30" step="1">
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 7</span><h3>Bézier curves</h3></div>
           <div class="demo-canvas" id="demo-curve"></div>
-          <p class="demo-card-hint" id="curve-hint">Move the control point to reshape a quadratic Bézier curve.</p>
-          <label for="curve-control">Control point vertical position <output id="curve-value" for="curve-control">90</output></label>
-          <input id="curve-control" type="range" min="20" max="160" value="90" step="1">
+          <p class="demo-card-hint" id="curve-hint">Click to place four control points, then drag a point to edit the cubic curve. Arrow keys move the selected point.</p>
+          <div class="demo-button-row"><button class="demo-action" type="button" data-demo-action="add-example-curve">Add example curve</button><button class="demo-action" type="button" data-demo-action="reset-curve">Reset</button></div>
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 8</span><h3>Procedural animation</h3></div>
-          <div class="demo-canvas" id="demo-procedural"></div>
-          <p class="demo-card-hint" id="procedural-hint">Adjust the phase to see a repeated wave pattern shift across the canvas.</p>
-          <label for="procedural-control">Animation phase <output id="procedural-value" for="procedural-control">45°</output></label>
-          <input id="procedural-control" type="range" min="0" max="360" value="45" step="1">
+          <div class="demo-heading"><span>Challenge 8</span><h3>Animated procedural shapes</h3></div>
+          <div class="demo-canvas demo-canvas-square" id="demo-procedural" data-aspect="square"></div>
+          <p class="demo-card-hint" id="procedural-hint">Build a 40-copy star spiral with small deterministic jitters in vertex positions and affine transforms.</p>
+          <label for="procedural-control">Copies <output id="procedural-value" for="procedural-control">40 / 40</output></label>
+          <input id="procedural-control" type="range" min="0" max="40" value="40" step="1">
+          <div class="demo-form-row"><label for="procedural-points">Star points</label><select id="procedural-points"><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 9</span><h3>Color and hue</h3></div>
+          <div class="demo-heading"><span>Challenge 9</span><h3>RGB to HSV</h3></div>
           <div class="demo-canvas" id="demo-color"></div>
-          <p class="demo-card-hint" id="color-hint">Change the hue to compare related colors at different lightness values.</p>
-          <label for="color-control">Hue <output id="color-value" for="color-control">0°</output></label>
-          <input id="color-control" type="range" min="0" max="360" value="0" step="1">
+          <p class="demo-card-hint" id="color-hint">Hue is angle, saturation is distance from center, and value changes along the animated named-color sequence.</p>
+          <label for="color-control">Color transition <output id="color-value" for="color-control">0 / 50</output></label>
+          <input id="color-control" type="range" min="0" max="50" value="0" step="1">
         </article>
         <article class="demo-card">
-          <div class="demo-heading"><span>Challenge 10</span><h3>Image filtering</h3></div>
+          <div class="demo-heading"><span>Challenge 10</span><h3>Convolutional image filters</h3></div>
           <div class="demo-canvas" id="demo-filter"></div>
-          <p class="demo-card-hint" id="filter-hint">Compare a small pixel pattern with its box-blurred version.</p>
-          <label for="filter-control">Blur strength <output id="filter-value" for="filter-control">50%</output></label>
-          <input id="filter-control" type="range" min="0" max="100" value="50" step="1">
+          <p class="demo-card-hint" id="filter-hint">Follow the four panels: synthetic original, 7×7 Gaussian blur, high-pass, then summed horizontal and vertical Sobel edges.</p>
+          <label for="filter-control">Build stage <output id="filter-value" for="filter-control">4 / 4</output></label>
+          <input id="filter-control" type="range" min="1" max="4" value="4" step="1">
         </article>
       </div>
     </section>

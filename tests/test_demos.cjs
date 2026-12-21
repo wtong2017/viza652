@@ -3,64 +3,169 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const vm = require("node:vm");
 
-const names = ["sorting", "polygon", "transform", "drawing", "orbit", "blobs", "curve", "procedural", "color", "filter"];
+const demoNames = [
+  "sorting", "polygon", "transform", "drawing", "orbit",
+  "blobs", "curve", "procedural", "color", "filter",
+];
 
-test("all ten p5 sketches render, resize, and expose accessible keyboard controls", async () => {
-  const html = readFileSync(require.resolve("../index.html"), "utf8");
-  assert.equal((html.match(/<div class="demo-canvas" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js"/);
-  assert.doesNotMatch(html, /<svg id="demo-/);
-
-  class Element {
-    constructor(id, value = "") {
-      this.id = id;
-      this.value = String(value);
-      this.min = "0";
-      this.max = "360";
-      this.step = "1";
-      this.style = {};
-      this.attributes = {};
-      this.listeners = {};
-      this.clientWidth = 300;
-    }
-    setAttribute(name, value) { this.attributes[name] = String(value); }
-    addEventListener(type, handler) { this.listeners[type] = handler; }
-    dispatchEvent(event) { this.listeners[event.type]?.(event); }
-    closest() { return this.card; }
-    querySelector(selector) { return selector === 'input[type="range"]' ? this.control : selector === "output" ? this.output : this.hint; }
+class Element {
+  constructor(id, value = "") {
+    this.id = id;
+    this.value = String(value);
+    this.min = "0";
+    this.max = "360";
+    this.step = "1";
+    this.style = {};
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+    this.clientWidth = 300;
+    this.textContent = "";
+    this.card = null;
   }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  addEventListener(type, handler) {
+    (this.listeners[type] ||= []).push(handler);
+  }
+  dispatchEvent(event) { (this.listeners[event.type] || []).forEach(handler => handler(event)); }
+  click() { this.dispatchEvent({ type: "click" }); }
+  closest() { return this.card; }
+  querySelector(selector) { return this.card?.querySelector(selector) || null; }
+  querySelectorAll(selector) { return this.card?.querySelectorAll(selector) || []; }
+}
 
-  const controls = Object.fromEntries(names.map(name => [name, new Element(`${name}-control`, {
-    sorting: 0, polygon: 5, transform: 30, drawing: 8, orbit: 45, blobs: 80,
-    curve: 90, procedural: 45, color: 0, filter: 50
-  }[name])]));
-  const hosts = Object.fromEntries(names.map(name => {
+function createHarness() {
+  const allElements = new Map();
+  const hosts = new Map();
+  const cards = new Map();
+  const ranges = {
+    sorting: ["sorting-control", 0, 10, 0],
+    polygon: ["polygon-control", 5, 3, 12],
+    transform: ["transform-control", 40, 0, 40],
+    blobs: ["blobs-control", 30, 0, 40],
+    procedural: ["procedural-control", 40, 0, 40],
+    color: ["color-control", 0, 0, 50],
+    filter: ["filter-control", 4, 1, 4],
+  };
+  const instanceList = [];
+  const extraSelects = {
+    polygon: { "polygon-mode": "1", "polygon-colors": "random" },
+    procedural: { "procedural-points": "5" },
+  };
+  const modeButtons = ["sketch", "rect", "circle", "text"].map(value => ["demoMode", value]);
+  const colorButtons = ["red", "green", "blue", "black"].map(value => ["demoColor", value]);
+  const actions = {
+    polygon: ["add-polygon"],
+    orbit: ["add-star", "toggle-motion"],
+    curve: ["add-example-curve", "reset-curve"],
+  };
+  const values = {
+    sorting: "0", polygon: "5", transform: "40", blobs: "30",
+    procedural: "40", color: "0", filter: "4",
+  };
+
+  for (const name of demoNames) {
     const host = new Element(`demo-${name}`);
     const card = new Element(`${name}-card`);
-    card.control = controls[name];
-    card.output = new Element(`${name}-value`);
-    card.hint = new Element(`${name}-hint`);
     host.card = card;
-    return [host.id, host];
-  }));
-  const instances = [];
+    host.dataset.aspect = ["transform", "blobs", "procedural"].includes(name) ? "square" : "";
+    hosts.set(host.id, host);
+    cards.set(name, card);
+    allElements.set(host.id, host);
+    const controls = new Map();
+    const outputs = new Map();
+    const selects = new Map();
+    const buttons = [];
+
+    if (ranges[name]) {
+      const [id, value, min, max] = ranges[name];
+      const control = new Element(id, value);
+      control.min = String(min);
+      control.max = String(max);
+      control.type = "range";
+      controls.set(id, control);
+      allElements.set(id, control);
+      const output = new Element(`${name}-value`);
+      output.htmlFor = id;
+      outputs.set(id, output);
+    }
+    Object.entries(extraSelects[name] || {}).forEach(([id, value]) => {
+      const select = new Element(id, value);
+      select.type = "select";
+      selects.set(id, select);
+      allElements.set(id, select);
+    });
+    if (name === "drawing") {
+      modeButtons.forEach(([key, value]) => {
+        const button = new Element(`mode-${value}`);
+        button.dataset[key] = value;
+        buttons.push(button);
+      });
+      colorButtons.forEach(([key, value]) => {
+        const button = new Element(`color-${value}`);
+        button.dataset[key] = value;
+        buttons.push(button);
+      });
+    }
+    (actions[name] || []).forEach(value => {
+      const button = new Element(`action-${value}`);
+      button.dataset.demoAction = value;
+      button.setAttribute("aria-pressed", "false");
+      buttons.push(button);
+    });
+    card.querySelector = selector => {
+      const idMatch = selector.match(/^#(.+)$/);
+      if (idMatch) return controls.get(idMatch[1]) || selects.get(idMatch[1]) || null;
+      const outputMatch = selector.match(/^output\[for="(.+)"\]$/);
+      if (outputMatch) return outputs.get(outputMatch[1]) || null;
+      const actionMatch = selector.match(/^\[data-demo-action="(.+)"\]$/);
+      if (actionMatch) return buttons.find(button => button.dataset.demoAction === actionMatch[1]) || null;
+      if (selector === 'input[type="range"]') return controls.values().next().value || null;
+      return null;
+    };
+    card.querySelectorAll = selector => {
+      if (selector === 'input[type="range"]') return [...controls.values()];
+      if (selector === "select") return [...selects.values()];
+      if (selector === 'input[type="range"], select') return [...controls.values(), ...selects.values()];
+      if (selector === "button[data-demo-mode]") return buttons.filter(button => button.dataset.demoMode);
+      if (selector === "button[data-demo-color]") return buttons.filter(button => button.dataset.demoColor);
+      if (selector === "button[data-demo-action]") return buttons.filter(button => button.dataset.demoAction);
+      return [];
+    };
+    card.control = controls.values().next().value;
+    card.output = outputs.values().next().value;
+    card.hint = new Element(`${name}-hint`);
+  }
+
   class P5 {
-    constructor(sketch) {
+    constructor(sketch, host) {
+      instanceList.push(this);
       Object.assign(this, {
-        CENTER: "center", CLOSE: "close", HSB: "hsb", RGB: "rgb", ROUND: "round",
-        HALF_PI: Math.PI / 2, TWO_PI: Math.PI * 2, LEFT_ARROW: 37, RIGHT_ARROW: 39,
-        UP_ARROW: 38, DOWN_ARROW: 40, width: 0, height: 0, looping: false,
-        canvas: new Element("canvas"),
-        pixelDensity() {}, noLoop() { this.looping = false; }, loop() { this.looping = true; },
-        redraw() { this.draw?.(); }, frameRate() {}, push() {}, pop() {}, scale() {},
-        background() {}, translate() {}, rotate() {}, fill() {}, noFill() {}, stroke() {},
-        noStroke() {}, strokeWeight() {}, strokeCap() {}, rect() {}, rectMode() {},
-        circle() {}, ellipse() {}, line() {}, beginShape() {}, vertex() {}, curveVertex() {},
-        endShape() {}, bezier() {}, point() {}, text() {}, textAlign() {}, textSize() {},
-        colorMode() {}, image() {},
+        CENTER: "center", CLOSE: "close", HSB: "hsb", RGB: "rgb",
+        LEFT: "left", RIGHT: "right", TOP: "top", BASELINE: "baseline",
+        LEFT_ARROW: 37, UP_ARROW: 38, RIGHT_ARROW: 39, DOWN_ARROW: 40,
+        ENTER: 13, RETURN: 13, BACKSPACE: 8,
+        width: 0, height: 0, looping: false, key: "", keyCode: 0,
+        mouseX: 0, mouseY: 0, rectCalls: 0, vertexCalls: 0, lineCalls: 0,
+        textCalls: 0, imageCalls: 0, canvas: new Element("canvas"),
+        pixelDensity() {}, noSmooth() {}, noLoop() { this.looping = false; },
+        loop() { this.looping = true; }, frameRate() {},
+        redraw() { this.draw?.(); }, push() {}, pop() {}, scale() {},
+        background() {}, translate() {}, rotate() {}, fill() {}, noFill() {},
+        stroke() {}, noStroke() {}, strokeWeight() {}, strokeCap() {},
+        rect() { this.rectCalls += 1; }, rectMode() {}, circle() {},
+        ellipse() {}, line() { this.lineCalls += 1; }, beginShape() {},
+        vertex() { this.vertexCalls += 1; }, curveVertex() {}, endShape() {},
+        bezier() {}, point() {}, text() { this.textCalls += 1; },
+        textAlign() {}, textSize() {}, colorMode() {},
+        image() { this.imageCalls += 1; },
         radians: degrees => degrees * Math.PI / 180,
-        constrain: (value, low, high) => Math.max(low, Math.min(high, value)),
-        lerp: (start, end, amount) => start + (end - start) * amount,
+        color: (...channels) => channels,
+        lerpColor: (first, second, amount) => first.map((value, index) => value + (second[index] - value) * amount),
+        random: (min = 1, max) => {
+          if (max === undefined) return 0.5 * min;
+          return min + (max - min) * 0.5;
+        },
         createCanvas(width, height) {
           this.width = width;
           this.height = height;
@@ -75,12 +180,18 @@ test("all ten p5 sketches render, resize, and expose accessible keyboard control
           this.canvas.height = height;
         },
         createImage(width, height) {
-          return { width, height, pixels: new Uint8ClampedArray(width * height * 4), loadPixels() {}, updatePixels() {} };
-        }
+          return {
+            width, height, pixels: new Uint8ClampedArray(width * height * 4),
+            loadPixels() {}, updatePixels() {},
+          };
+        },
       });
-      instances.push(this);
+      this.canvas.host = host;
+      this.canvas.addEventListener = Element.prototype.addEventListener;
+      this.canvas.listeners = {};
       sketch(this);
       this.setup();
+      this.draw();
     }
   }
   class Observer {
@@ -90,63 +201,110 @@ test("all ten p5 sketches render, resize, and expose accessible keyboard control
   }
   const document = {
     activeElement: null,
-    getElementById(id) { return hosts[id]; }
+    getElementById(id) { return allElements.get(id) || hosts.get(id); },
   };
   const window = {
     p5: P5,
     matchMedia: () => ({ matches: true }),
-    IntersectionObserver: Observer
+    IntersectionObserver: Observer,
   };
+  vm.runInNewContext(readFileSync(require.resolve("../demos.js"), "utf8"), {
+    document, window, Event, Math, Number, String, Error, IntersectionObserver: Observer,
+  });
+  return new Promise(resolve => setImmediate(() => resolve({
+    hosts, cards, document, instances: instanceList, controls: allElements, ranges,
+  })));
+}
 
-  vm.runInNewContext(readFileSync(require.resolve("../demos.js"), "utf8"), { document, window, Event, Math, Number, String, Error });
-  await new Promise(resolve => setImmediate(resolve));
+test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
+  const html = readFileSync(require.resolve("../index.html"), "utf8");
+  assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-square)?" id="demo-/g) || []).length, 10);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js"/);
+  assert.doesNotMatch(html, /<svg id="demo-/);
+  assert.doesNotMatch(html, /\/Challenges\/Challenge/);
+
+  const harness = await createHarness();
+  const instances = harness.instances;
   assert.equal(instances.length, 10);
-
-  for (const [index, name] of names.entries()) {
-    const p = instances[index];
-    const host = hosts[`demo-${name}`];
+  instances.forEach((p, index) => {
+    const name = demoNames[index];
+    const host = harness.hosts.get(`demo-${name}`);
     assert.ok(p.canvas.attributes["aria-label"], name);
     assert.equal(p.canvas.attributes.role, "img", name);
     assert.equal(p.canvas.attributes.tabindex, "0", name);
     assert.equal(p.canvas.attributes["aria-describedby"], `${name}-hint`, name);
     assert.equal(p.width, 300, name);
-    assert.ok(controls[name].value, name);
-
+    p.draw();
     host.clientWidth = 400;
     p.windowResized();
     assert.equal(p.width, 400, `${name} resize`);
+    p.draw();
+  });
 
-    if (name !== "drawing") {
-      const current = Number(controls[name].value);
-      controls[name].value = String(Math.min(Number(controls[name].max), current + 1));
-      controls[name].dispatchEvent(new Event("input"));
-      assert.equal(p.width, 400, `${name} redraw`);
-    }
-  }
+  const polygon = instances[1];
+  const polygonCard = harness.cards.get("polygon");
+  const startVertices = polygon.vertexCalls;
+  const polygonMode = harness.controls.get("polygon-mode");
+  polygonMode.value = "2";
+  polygonMode.dispatchEvent(new Event("change"));
+  polygonCard.querySelector('[data-demo-action="add-polygon"]').click();
+  polygon.draw();
+  assert.ok(polygon.vertexCalls > startVertices, "polygon action draws a new regular polygon");
 
-  const drawing = instances[names.indexOf("drawing")];
-  drawing.mouseX = 120;
-  drawing.mouseY = 80;
-  drawing.mousePressed();
-  drawing.mouseX = 130;
-  drawing.mouseDragged();
+  const drawing = instances[3];
+  const drawingCard = harness.cards.get("drawing");
+  const document = harness.document;
   document.activeElement = drawing.canvas;
-  drawing.key = "Enter";
+  drawing.key = "r";
   drawing.keyPressed();
+  drawing.mouseX = 90;
+  drawing.mouseY = 50;
+  drawing.mousePressed();
+  drawing.mouseX = 135;
+  drawing.mouseY = 90;
+  drawing.mouseDragged();
+  drawing.mouseReleased();
+  drawing.draw();
+  assert.ok(drawing.rectCalls > 0, "drawing app creates a rectangle by pointer");
+  drawing.key = "t";
+  drawing.keyPressed();
+  drawing.mouseX = 120;
+  drawing.mouseY = 65;
+  drawing.mousePressed();
+  drawing.key = "h";
+  drawing.keyPressed();
+  drawing.key = "i";
+  drawing.keyPressed();
+  drawing.key = "Enter";
+  drawing.keyCode = drawing.ENTER;
+  drawing.keyPressed();
+  drawing.draw();
+  assert.ok(drawing.textCalls > 0, "drawing app accepts and commits text");
+  assert.equal(drawingCard.querySelectorAll("button[data-demo-mode]")[3].attributes["aria-pressed"], "true");
 
-  const polygonIndex = names.indexOf("polygon");
-  const polygon = instances[polygonIndex];
-  const oldSides = Number(controls.polygon.value);
-  document.activeElement = polygon.canvas;
-  polygon.keyCode = polygon.RIGHT_ARROW;
-  polygon.keyPressed();
-  assert.equal(Number(controls.polygon.value), oldSides + 1);
+  const orbit = instances[4];
+  const orbitCard = harness.cards.get("orbit");
+  assert.equal(orbit.looping, false, "reduced-motion preference pauses automatic animation");
+  orbitCard.querySelector('[data-demo-action="toggle-motion"]').click();
+  assert.equal(orbit.looping, true, "orbit animation can be resumed with a button");
+  orbit.mouseX = 150;
+  orbit.mouseY = 90;
+  orbit.mousePressed();
+  orbit.mouseX = 165;
+  orbit.mouseDragged();
+  orbit.mouseReleased();
 
-  const orbit = instances[names.indexOf("orbit")];
-  document.activeElement = orbit.canvas;
-  const wasRunning = orbit.looping;
-  assert.equal(wasRunning, false, "reduced-motion preference pauses automatic animation");
-  orbit.key = " ";
-  orbit.keyPressed();
-  assert.notEqual(orbit.looping, wasRunning);
+  const curve = instances[6];
+  harness.cards.get("curve").querySelector('[data-demo-action="add-example-curve"]').click();
+  curve.draw();
+  assert.ok(curve.lineCalls >= 100, "cubic curve samples the full parameter interval");
+  assert.ok(instances[2].vertexCalls >= 10, "transform sketch draws an alternating-radius star");
+  assert.ok(instances[5].imageCalls > 0, "density sketch renders its per-pixel image");
+  const color = instances[8];
+  assert.ok(color.imageCalls > 0, "HSV sketch renders its pixel color wheel");
+  const colorControl = harness.controls.get("color-control");
+  colorControl.value = "24";
+  colorControl.dispatchEvent(new Event("input"));
+  assert.equal(harness.cards.get("color").querySelector('output[for="color-control"]').textContent, "24 / 50");
+  assert.ok(instances[9].imageCalls >= 1, "filter panels render their generated source image");
 });
