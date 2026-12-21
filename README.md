@@ -18,8 +18,8 @@ The course overview summarizes the source syllabus. The Fall 2026 calendar
 uses the supplied Tuesday/Thursday meeting time and the linked College
 Station Registrar dates. It excludes Thanksgiving and the December 1 Friday
 redefined day. Check the Registrar calendar for updates before reusing this schedule; the
-downloaded calendar does not automatically sync changes. Calendar events
-contain the meeting time and location, not an inferred topic schedule.
+downloaded calendar does not automatically sync changes. Course topics appear
+beside the calendar; individual events include the meeting time and location.
 
 The ten p5.js sketches independently translate mechanics from the available
 challenge sources: square sorting, oriented regular polygons, affine star

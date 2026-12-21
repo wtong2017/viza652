@@ -57,6 +57,7 @@ h2 { margin-bottom: 0; font: 500 clamp(38px, 4vw, 53px)/1.12 var(--display); let
 .topic-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 34px; }.topic-strip span { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: #3e3e3e; font-size: 10px; font-weight: 600; }
 .examples-section { padding: 67px 18px 35px; border-bottom: 1px solid var(--line); }
 .examples-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.calendar-topics { display: flex; flex-wrap: wrap; gap: 7px; margin: -4px 0 22px; }.calendar-topics strong { flex-basis: 100%; color: var(--ink); font-size: 11px; }.calendar-topics span { padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10px; }
 .demo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
 .demo-card { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 5px; }
 .demo-heading span { color: var(--maroon); font: 500 11px var(--display); letter-spacing: .08em; text-transform: uppercase; }
