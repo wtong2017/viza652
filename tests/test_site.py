@@ -77,9 +77,10 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(re.findall(r"<span>Challenge (\d+)</span>", self.page),
                          [str(number) for number in range(1, 11)])
         self.assertEqual(len(re.findall(r'<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-', self.page)), 10)
-        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 5)
+        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 4)
         self.assertIn('id="sorting-sizes" type="text"', self.page)
-        for control in ("polygon-mode", "polygon-colors", "procedural-points"):
+        self.assertIn('id="polygon-sides" type="number"', self.page)
+        for control in ("polygon-mode", "procedural-points"):
             with self.subTest(control=control):
                 self.assertIn(f'id="{control}"', self.page)
         for interaction in ("data-demo-mode=", "data-demo-color=", "data-demo-action="):
@@ -88,7 +89,7 @@ class SiteTest(unittest.TestCase):
         self.assertFalse(any("/Challenges/" in link for link in self.site.links))
         self.assertNotIn("Challenge materials", self.page)
         self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js", self.page)
-        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js?v=square-layout"'))
+        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js?v=challenges-234"'))
         self.assertNotIn("<svg id=\"demo-", self.page)
         self.assertNotIn("calendar-topic-note", self.page)
         self.assertNotIn("Suggested topic", self.page)

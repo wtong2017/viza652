@@ -29,6 +29,7 @@ class Element {
   }
   dispatchEvent(event) { (this.listeners[event.type] || []).forEach(handler => handler(event)); }
   click() { this.dispatchEvent({ type: "click" }); }
+  focus() {}
   closest() { return this.card; }
   querySelector(selector) { return this.card?.querySelector(selector) || null; }
   querySelectorAll(selector) { return this.card?.querySelectorAll(selector) || []; }
@@ -39,7 +40,6 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
   const hosts = new Map();
   const cards = new Map();
   const ranges = {
-    polygon: ["polygon-control", 5, 3, 12],
     transform: ["transform-control", 40, 0, 40],
     procedural: ["procedural-control", 40, 0, 40],
     color: ["color-control", 0, 0, 50],
@@ -48,13 +48,13 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
   const instanceList = [];
   const imagePaths = [];
   const extraSelects = {
-    polygon: { "polygon-mode": "1", "polygon-colors": "random" },
+    polygon: { "polygon-mode": "1" },
     procedural: { "procedural-points": "5" },
   };
   const modeButtons = ["sketch", "rect", "circle", "text"].map(value => ["demoMode", value]);
   const colorButtons = ["red", "green", "blue", "black"].map(value => ["demoColor", value]);
   const actions = {
-    polygon: ["add-polygon"],
+    polygon: ["add-polygon", "reset-polygons"],
     blobs: ["replay-blobs"],
     orbit: ["add-star", "toggle-motion"],
     curve: ["add-example-curve", "reset-curve"],
@@ -102,6 +102,13 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
       allElements.set(input.id, input);
       outputs.set("sorting-status", new Element("sorting-status"));
     }
+    if (name === "polygon") {
+      const input = new Element("polygon-sides", "5");
+      input.type = "number";
+      controls.set(input.id, input);
+      allElements.set(input.id, input);
+      outputs.set("polygon-status", new Element("polygon-status"));
+    }
     Object.entries(extraSelects[name] || {}).forEach(([id, value]) => {
       const select = new Element(id, value);
       select.type = "select";
@@ -109,6 +116,10 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
       allElements.set(id, select);
     });
     if (name === "drawing") {
+      const input = new Element("drawing-text");
+      input.type = "text";
+      controls.set(input.id, input);
+      allElements.set(input.id, input);
       modeButtons.forEach(([key, value]) => {
         const button = new Element(`mode-${value}`);
         button.dataset[key] = value;
@@ -139,7 +150,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
     card.querySelectorAll = selector => {
       if (selector === 'input[type="range"]') return [...controls.values()].filter(control => control.type === "range");
       if (selector === "select") return [...selects.values()];
-      if (selector === 'input[type="range"], input[type="text"], select') return [...controls.values(), ...selects.values()];
+      if (selector === 'input[type="range"], input[type="text"], input[type="number"], select') return [...controls.values(), ...selects.values()];
       if (selector === "button[data-demo-mode]") return buttons.filter(button => button.dataset.demoMode);
       if (selector === "button[data-demo-color]") return buttons.filter(button => button.dataset.demoColor);
       if (selector === "button[data-demo-action]") return buttons.filter(button => button.dataset.demoAction);
@@ -157,18 +168,18 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
         CENTER: "center", CLOSE: "close", HSB: "hsb", RGB: "rgb",
         LEFT: "left", RIGHT: "right", TOP: "top", BASELINE: "baseline",
         LEFT_ARROW: 37, UP_ARROW: 38, RIGHT_ARROW: 39, DOWN_ARROW: 40,
-        ENTER: 13, RETURN: 13, BACKSPACE: 8,
+        ENTER: 13, RETURN: 13, BACKSPACE: 8, DELETE: 46,
         width: 0, height: 0, looping: false, key: "", keyCode: 0,
         mouseX: 0, mouseY: 0, rectCalls: 0, vertexCalls: 0, lineCalls: 0,
-        rects: [], vertices: [], imageChecksums: [], redrawCalls: 0,
+        rects: [], vertices: [], strokes: [], fills: [], imageChecksums: [], redrawCalls: 0, graphics: [],
         translateCalls: 0, rotateCalls: 0, circleCalls: 0,
         textCalls: 0, imageCalls: 0, canvas: new Element("canvas"),
         pixelDensity() {}, noSmooth() {}, noLoop() { this.looping = false; },
         loop() { this.looping = true; }, frameRate() {},
         redraw() { this.redrawCalls += 1; this.draw?.(); }, push() {}, pop() {}, scale() {},
         background() {}, translate() { this.translateCalls += 1; },
-        rotate() { this.rotateCalls += 1; }, fill() {}, noFill() {},
-        stroke() {}, noStroke() {}, strokeWeight() {}, strokeCap() {},
+        rotate() { this.rotateCalls += 1; }, fill(...args) { this.fills.push(args); }, noFill() {},
+        stroke(...args) { this.strokes.push(args); }, noStroke() {}, strokeWeight() {}, strokeCap() {},
         rect(...args) { this.rectCalls += 1; this.rects.push(args); }, rectMode() {}, circle() { this.circleCalls += 1; },
         ellipse() {}, line() { this.lineCalls += 1; }, beginShape() {},
         vertex(...args) { this.vertexCalls += 1; this.vertices.push(args); }, curveVertex() {}, endShape() {},
@@ -218,6 +229,17 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
             loadPixels() {}, updatePixels() {},
           };
         },
+        createGraphics() {
+          const graphics = {
+            pixels: [], rects: [], circles: [], lines: [], texts: [], clears: 0,
+            pixelDensity() {}, clear() { this.clears += 1; }, push() {}, pop() {},
+            stroke() {}, strokeWeight() {}, noStroke() {}, noFill() {}, fill() {}, textSize() {},
+            rect(...args) { this.rects.push(args); }, circle(...args) { this.circles.push(args); },
+            line(...args) { this.lines.push(args); }, text(...args) { this.texts.push(args); },
+          };
+          this.graphics.push(graphics);
+          return graphics;
+        },
       });
       this.canvas.host = host;
       this.canvas.addEventListener = Element.prototype.addEventListener;
@@ -255,7 +277,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
 test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=square-layout"/);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=challenges-234"/);
   assert.doesNotMatch(html, /<svg id="demo-/);
   assert.doesNotMatch(html, /\/Challenges\/Challenge/);
 
@@ -285,18 +307,6 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
       control.dispatchEvent(new Event("input"));
       return cards.get(name).querySelector(`output[for="${name}-control"]`).textContent;
     };
-
-    const polygon = instances[1];
-    setRange("polygon", 3);
-    const smallVertices = polygon.vertexCalls;
-    assert.equal(setRange("polygon", 12), "12");
-    assert.equal(polygon.vertexCalls - smallVertices, 3 + 5 + 8 + 12);
-    setRange("polygon", 5);
-    const firstModeVertex = polygon.vertices.at(-5);
-    const orientation = controls.get("polygon-mode");
-    orientation.value = "2";
-    orientation.dispatchEvent(new Event("input"));
-    assert.notEqual(polygon.vertices.at(-5)[1], firstModeVertex[1]);
 
     const transform = instances[2];
     setRange("transform", 0);
@@ -509,12 +519,125 @@ test("square inputs produce ordered, evenly spaced squares on a centered baselin
   assert.equal(portrait.cards.get("sorting").querySelector("#sorting-status").textContent, "Sizes, left to right: 1, 2.");
 });
 
+test("regular polygons use the specified circle, flat-bottom option and negative sentinel", async () => {
+  const harness = await createHarness();
+  const p = harness.instances[1];
+  const card = harness.cards.get("polygon");
+  const input = harness.controls.get("polygon-sides");
+  const add = card.querySelector('[data-demo-action="add-polygon"]');
+  const reset = card.querySelector('[data-demo-action="reset-polygons"]');
+  const mode = harness.controls.get("polygon-mode");
+  const status = card.querySelector("#polygon-status");
+  assert.equal(p.vertices.length, 0, "starts without polygons");
+  input.value = "3";
+  add.click();
+  const triangle = p.vertices.slice(-3);
+  assert.ok(Math.abs(triangle[0][0] - 150) < 1e-8);
+  assert.ok(Math.abs(triangle[0][1] - 285) < 1e-8);
+  for (const [x, y] of triangle) assert.ok(Math.abs(Math.hypot(x - 150, y - 150) - 135) < 1e-8);
+  const firstColor = p.strokes.at(-1);
+  mode.value = "2";
+  mode.dispatchEvent(new Event("change"));
+  input.value = "5";
+  let prevented = false;
+  input.dispatchEvent({ type: "keydown", key: "Enter", preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  const pentagon = p.vertices.slice(-5);
+  assert.ok(Math.abs(pentagon[0][1] - pentagon[1][1]) < 1e-8, "bottom edge is horizontal");
+  assert.ok(pentagon[0][1] > 150);
+  assert.notDeepEqual(p.strokes.at(-1), firstColor, "colors remain distinct even if random repeats");
+  assert.equal(status.textContent, "Added a 5-sided polygon.");
+  input.value = "-1";
+  add.click();
+  assert.equal(add.disabled, true);
+  assert.match(status.textContent, /Finished/);
+  input.value = "8";
+  const count = p.vertices.length;
+  add.click();
+  assert.equal(p.vertices.length - count, 8, "only existing polygons redraw after finishing");
+  reset.click();
+  assert.equal(add.disabled, false);
+  input.value = "2";
+  add.click();
+  assert.match(status.textContent, /3 to 10000/);
+});
+
+test("procedural stars vary scale, rotation, translation and scale-based color", async () => {
+  const harness = await createHarness();
+  const p = harness.instances[2];
+  const control = harness.controls.get("transform-control");
+  control.value = "0";
+  control.dispatchEvent(new Event("input"));
+  const vertices = p.vertices.length;
+  const fills = p.fills.length;
+  control.value = "40";
+  control.dispatchEvent(new Event("input"));
+  const points = p.vertices.slice(vertices);
+  const colors = p.fills.slice(fills);
+  assert.equal(points.length, 400);
+  assert.equal(colors.length, 40);
+  assert.deepEqual(colors[0], [0.3 * 255, 0.5 * 255, 0.8 * 255]);
+  for (let i = 0; i < 3; i += 1) assert.ok(Math.abs(colors[39][i] - [0.9 * 255, 0.7 * 255, 0.2 * 255][i]) < 1e-8);
+  assert.ok(Math.abs(points[0][0] - 105) < 1e-8);
+  assert.ok(Math.abs(points[0][1] - 136.5) < 1e-8);
+  assert.notDeepEqual(points.slice(0, 10), points.slice(-10));
+});
+
+test("drawing modes preview and commit shapes and text using separate layers", async () => {
+  const { instances, cards, controls, document } = await createHarness();
+  const p = instances[3];
+  const card = cards.get("drawing");
+  const [drawing, preview] = p.graphics;
+  const mode = name => card.querySelectorAll("button[data-demo-mode]").find(button => button.dataset.demoMode === name).click();
+  const gesture = (x, y, endX, endY) => {
+    p.mouseX = x; p.mouseY = y;
+    p.mousePressed({ target: p.canvas });
+    p.mouseX = endX; p.mouseY = endY;
+    p.mouseDragged();
+  };
+  gesture(20, 40, 50, 60);
+  assert.deepEqual(preview.lines.at(-1), [20, 40, 50, 60]);
+  assert.equal(drawing.lines.length, 0);
+  p.mouseReleased();
+  assert.deepEqual(drawing.lines.at(-1), [20, 40, 50, 60]);
+  mode("rect");
+  gesture(30, 50, 60, 80);
+  assert.deepEqual(preview.rects.at(-1), [30, 50, 30, 30]);
+  p.mouseReleased();
+  assert.deepEqual(drawing.rects.at(-1), [30, 50, 30, 30]);
+  mode("circle");
+  gesture(50, 60, 80, 100);
+  assert.deepEqual(preview.circles.at(-1), [50, 60, 100]);
+  p.mouseReleased();
+  assert.deepEqual(drawing.circles.at(-1), [50, 60, 100]);
+  mode("text");
+  p.mouseX = 70; p.mouseY = 90;
+  p.mousePressed({ target: p.canvas });
+  p.mouseReleased();
+  const input = controls.get("drawing-text");
+  assert.equal(input.disabled, false);
+  input.value = "start";
+  input.dispatchEvent(new Event("input"));
+  assert.deepEqual(preview.texts.at(-1), ["start", 70, 90]);
+  input.value = "star";
+  input.dispatchEvent(new Event("input"));
+  let prevented = false;
+  input.dispatchEvent({ type: "keydown", key: "Enter", preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.deepEqual(drawing.texts.at(-1), ["star", 70, 90]);
+  assert.equal(input.disabled, true);
+  document.activeElement = p.canvas;
+  p.key = "r"; p.keyCode = 82;
+  p.keyPressed({});
+  assert.equal(card.querySelectorAll("button[data-demo-mode]").find(button => button.dataset.demoMode === "rect").attributes["aria-pressed"], "true");
+});
+
 test("canvas pointer handlers never cancel slider or other canvas interactions", async () => {
   const { instances, controls } = await createHarness();
   const drawing = instances[3];
   const orbit = instances[4];
   const blobs = instances[5];
-  const slider = controls.get("polygon-control");
+  const slider = controls.get("transform-control");
   for (const p of instances) {
     assert.equal(p.mousePressed({ target: slider }), true, "slider presses retain native behavior");
     assert.equal(p.mouseDragged(), true, "slider drags retain native behavior");

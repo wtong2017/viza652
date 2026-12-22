@@ -162,7 +162,7 @@
       mount();
     }
 
-    card.querySelectorAll('input[type="range"], input[type="text"], select').forEach((control) => {
+    card.querySelectorAll('input[type="range"], input[type="text"], input[type="number"], select').forEach((control) => {
       const handleChange = () => {
         if (state) {
           state.controlChanged?.(control, instance, sync);
@@ -299,95 +299,103 @@
     }),
   });
 
-  makeDemo("demo-polygon", (p, sides, state) => {
+  makeDemo("demo-polygon", (p, _value, state) => {
     p.noFill();
     p.strokeWeight(2);
-    const drawPolygon = (polygon, radius) => {
+    state.polygons.forEach((polygon) => {
       p.stroke(polygon.color);
       p.beginShape();
       for (let point = 0; point < polygon.sides; point += 1) {
         const angle = (point * 360) / polygon.sides + polygon.offset;
-        const x = 150 + Math.cos(p.radians(angle)) * radius;
-        const y = 93 - Math.sin(p.radians(angle)) * radius;
+        const x = 150 + Math.cos(p.radians(angle)) * 135;
+        const y = 150 + Math.sin(p.radians(angle)) * 135;
         p.vertex(x, y);
       }
       p.endShape(p.CLOSE);
-    };
-    state.polygons.forEach((polygon, index) => {
-      drawPolygon(polygon, 72 - Math.floor(index / 6) * 8);
     });
-    p.strokeWeight(2.5);
-    drawPolygon({ sides, offset: state.orientation === 1 ? -90 : 90, color: "#f0a500" }, 80);
   }, {
-    primary: "polygon-control",
-    label: "Regular polygons with orientation and color controls",
-    format: (sides) => String(sides),
+    label: "Centered regular polygons drawn in distinct random colors",
     setup: (p, card) => {
-      p.colorMode(p.HSB, 360, 100, 100);
-      const makeColor = (hue) => p.color(hue, 68, 72);
-      const polygons = [3, 5, 8].map((sides, index) => ({
-        sides,
-        offset: index % 2 ? 90 : -90,
-        color: makeColor(18 + index * 75),
-      }));
-      p.colorMode(p.RGB, 255);
+      card.querySelector("#polygon-sides").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          card.querySelector('[data-demo-action="add-polygon"]').click();
+        }
+      });
       return {
-        polygons,
-        orientation: Number(card.querySelector("#polygon-mode").value),
-        colorMode: card.querySelector("#polygon-colors").value,
-        controlChanged(control) {
-          if (control.id === "polygon-mode") this.orientation = Number(control.value);
-          if (control.id === "polygon-colors") this.colorMode = control.value;
-        },
+        background: [255],
+        polygons: [],
+        usedColors: new Set(),
+        finished: false,
         action(action) {
-          if (action !== "add-polygon") return;
-          const sides = Number(card.querySelector("#polygon-control").value);
-          let color;
-          if (this.colorMode === "fixed") {
-            const palette = ["#500000", "#40c9a2", "#f0a500", "#2d63d2", "#202a36"];
-            color = palette[this.polygons.length % palette.length];
-          } else {
-            p.colorMode(p.HSB, 360, 100, 100);
-            color = p.color(p.random(360), 68, 72);
-            p.colorMode(p.RGB, 255);
+          const input = card.querySelector("#polygon-sides");
+          const status = card.querySelector("#polygon-status");
+          const add = card.querySelector('[data-demo-action="add-polygon"]');
+          if (action === "reset-polygons") {
+            this.polygons = [];
+            this.usedColors.clear();
+            this.finished = false;
+            add.disabled = false;
+            status.textContent = "Enter a number of sides.";
+            return;
           }
+          if (action !== "add-polygon" || this.finished) return;
+          const sides = Number(input.value);
+          if (input.value.trim() === "" || !Number.isInteger(sides)) {
+            status.textContent = "Enter a whole number of sides.";
+            return;
+          }
+          if (sides < 0) {
+            this.finished = true;
+            add.disabled = true;
+            status.textContent = "Finished. Reset to start again.";
+            return;
+          }
+          if (sides < 3 || sides > 10000) {
+            status.textContent = "Enter 3 to 10000 sides, or a negative number to finish.";
+            return;
+          }
+          let colorValue = Math.floor(p.random(16777216));
+          while (this.usedColors.has(colorValue)) colorValue = (colorValue + 1) % 16777216;
+          this.usedColors.add(colorValue);
           this.polygons.push({
             sides,
-            offset: this.orientation === 1 ? -90 : 90,
-            color,
+            offset: Number(card.querySelector("#polygon-mode").value) === 1 ? 90 : 90 - 180 / sides,
+            color: p.color((colorValue >> 16) & 255, (colorValue >> 8) & 255, colorValue & 255),
           });
+          status.textContent = `Added a ${sides}-sided polygon.`;
         },
       };
     },
   });
+
+  const scalePoint = ([x, y], scale) => [x * scale, y * scale];
+  const rotatePoint = ([x, y], angle) => {
+    const radians = angle * Math.PI / 180;
+    return [x * Math.cos(radians) - y * Math.sin(radians), x * Math.sin(radians) + y * Math.cos(radians)];
+  };
+  const translatePoint = ([x, y], [dx, dy]) => [x + dx, y + dy];
+  const interpolateColor = (from, to, amount) => from.map((value, i) => value + (to[i] - value) * amount);
 
   makeDemo("demo-transform", (p, frameCount) => {
     const count = Math.min(frameCount, 40);
     const shape = starPoints(5);
     let scale = 0.1;
     const growth = 1 + 10 / 360;
+    const maximumScale = scale * growth ** 39;
+    const background = [0.3 * 255, 0.5 * 255, 0.8 * 255];
+    const foreground = [0.9 * 255, 0.7 * 255, 0.2 * 255];
     for (let frame = 0; frame < count; frame += 1) {
       const angle = frame * 10;
-      const radians = p.radians(angle);
       const radius = frame * (10 / 360);
-      const tx = radius * Math.cos(radians) - 0.3;
-      const ty = radius * Math.sin(radians);
-      const t = frame / 39;
-      const fill = [
-        Math.round((0.3 * (1 - t) + 0.9 * t) * 255),
-        Math.round((0.5 * (1 - t) + 0.7 * t) * 255),
-        Math.round((0.8 * (1 - t) + 0.2 * t) * 255),
-      ];
-      const stroke = [Math.round(0.3 * (1 - t) * 255), Math.round(0.5 * (1 - t) * 255), Math.round(0.8 * (1 - t) * 255)];
-      p.fill(...fill);
-      p.stroke(...stroke);
+      const offset = translatePoint(rotatePoint([radius, 0], angle), [-0.3, 0]);
+      const t = Math.max(0, Math.min(1, (scale - 0.1) / (maximumScale - 0.1)));
+      p.fill(...interpolateColor(background, foreground, t));
+      p.stroke(...interpolateColor(background, [0, 0, 0], t));
       p.beginShape();
-      shape.forEach(([x, y]) => {
-        const sx = x * scale;
-        const sy = y * scale;
-        const px = sx * Math.cos(radians) - sy * Math.sin(radians) + tx;
-        const py = sx * Math.sin(radians) + sy * Math.cos(radians) + ty;
-        p.vertex(150 + px * 76, 150 - py * 76);
+      shape.forEach((point) => {
+        const [x, y] = translatePoint(rotatePoint(scalePoint(point, scale), angle), offset);
+        p.vertex(150 + x * 150, 150 - y * 150);
       });
       p.endShape(p.CLOSE);
       scale *= growth;
@@ -396,45 +404,51 @@
     primary: "transform-control",
     label: "Forty transformed five-point star copies",
     format: (value) => `${value} / 40`,
+    setup: () => ({ background: [0.3 * 255, 0.5 * 255, 0.8 * 255] }),
   });
 
   const drawingPalette = {
-    red: [210, 45, 45],
-    green: [40, 145, 75],
-    blue: [45, 90, 200],
-    black: [25, 28, 32],
+    red: [255, 0, 0],
+    green: [0, 255, 0],
+    blue: [0, 0, 255],
+    black: [0, 0, 0],
   };
+  function renderDrawingItem(layer, item) {
+    layer.push();
+    layer.stroke(...drawingPalette[item.color]);
+    layer.strokeWeight(2);
+    layer.noFill();
+    if (item.type === "sketch") {
+      for (let i = 1; i < item.points.length; i += 1) {
+        layer.line(...item.points[i - 1], ...item.points[i]);
+      }
+    } else if (item.type === "rect") {
+      layer.noStroke();
+      layer.fill(...drawingPalette[item.color]);
+      layer.rect(item.x, item.y, item.w, item.h);
+    } else if (item.type === "circle") {
+      layer.noStroke();
+      layer.fill(...drawingPalette[item.color]);
+      layer.circle(item.x, item.y, item.radius * 2);
+    } else if (item.type === "text") {
+      layer.noStroke();
+      layer.fill(...drawingPalette[item.color]);
+      layer.textSize(14);
+      layer.text(item.text, item.x, item.y);
+    }
+    layer.pop();
+  }
+
   makeDemo("demo-drawing", (p, _value, state) => {
     p.background(255);
+    p.image(state.drawing, 0, 0, 300, 180);
+    p.image(state.previewLayer, 0, 0, 300, 180);
     p.push();
     p.textAlign(p.LEFT, p.CENTER);
     p.textSize(9);
     p.fill(95);
     p.noStroke();
     p.text(`Tool: ${state.mode}  ·  Color: ${state.colorName}`, 8, 12);
-    const render = (item) => {
-      p.push();
-      p.stroke(...drawingPalette[item.color]);
-      p.strokeWeight(2);
-      p.noFill();
-      if (item.type === "sketch" && item.points.length) {
-        for (let i = 1; i < item.points.length; i += 1) {
-          p.line(...item.points[i - 1], ...item.points[i]);
-        }
-      } else if (item.type === "rect") {
-        p.rect(item.x, item.y, item.w, item.h);
-      } else if (item.type === "circle") {
-        p.ellipse(item.x, item.y, item.w, item.h);
-      } else if (item.type === "text") {
-        p.noStroke();
-        p.fill(...drawingPalette[item.color]);
-        p.textSize(14);
-        p.text(item.text || " ", item.x, item.y);
-      }
-      p.pop();
-    };
-    state.shapes.forEach(render);
-    if (state.preview) render(state.preview);
     p.noStroke();
     Object.entries(drawingPalette).forEach(([name, color], index) => {
       p.fill(...color);
@@ -449,83 +463,133 @@
     p.pop();
   }, {
     label: "Interactive sketch, rectangle, circle, and text drawing canvas",
-    setup: () => ({
-      shapes: [],
-      mode: "sketch",
-      colorName: "black",
-      preview: null,
-      selected: null,
-      point(p) {
-        return [p.mouseX * 300 / p.width, p.mouseY * 180 / p.height];
-      },
-      pointerPressed(p) {
-        const [x, y] = this.point(p);
-        if (x >= 268 && y < 86) {
-          this.colorName = Object.keys(drawingPalette)[Math.max(0, Math.min(3, Math.floor((y - 8) / 20)))] || "black";
+    setup: (p, card) => {
+      const drawing = p.createGraphics(300, 180);
+      const previewLayer = p.createGraphics(300, 180);
+      drawing.pixelDensity(1);
+      previewLayer.pixelDensity(1);
+      const textInput = card.querySelector("#drawing-text");
+      const state = {
+        drawing,
+        previewLayer,
+        mode: "sketch",
+        colorName: "black",
+        preview: null,
+        palettePress: false,
+        refreshPreview() {
+          this.previewLayer.clear();
+          if (this.preview) renderDrawingItem(this.previewLayer, this.preview);
+        },
+        finishText() {
+          if (this.preview?.type !== "text") return;
+          if (this.preview.text) renderDrawingItem(this.drawing, this.preview);
+          this.preview = null;
+          textInput.value = "";
+          textInput.disabled = true;
+          this.refreshPreview();
+        },
+        point(p) {
+          return [p.mouseX * 300 / p.width, p.mouseY * 180 / p.height];
+        },
+        pointerPressed(p) {
+          const [x, y] = this.point(p);
+          const index = Math.floor((y - 8) / 20);
+          this.palettePress = x >= 273 && x <= 287 && index >= 0 && index < 4 && (y - 8) % 20 < 14;
+          if (this.palettePress) {
+            this.colorName = Object.keys(drawingPalette)[index];
+            this.sync(p, card);
+            return false;
+          }
+          if (this.mode === "sketch") {
+            this.preview = { type: "sketch", color: this.colorName, points: [[x, y]] };
+          } else if (this.mode === "text") {
+            this.preview = { type: "text", color: this.colorName, x, y, text: "" };
+            textInput.value = "";
+            textInput.disabled = false;
+            textInput.focus();
+          } else if (this.mode === "circle") {
+            this.preview = { type: "circle", color: this.colorName, x, y, radius: 0 };
+          } else {
+            this.preview = { type: this.mode, color: this.colorName, x, y, w: 0, h: 0 };
+          }
+          this.refreshPreview();
           return false;
-        }
-        if (this.mode === "sketch") {
-          this.preview = { type: "sketch", color: this.colorName, points: [[x, y]] };
-          this.shapes.push(this.preview);
-        } else if (this.mode === "text") {
-          this.preview = { type: "text", color: this.colorName, x, y, text: "" };
-        } else {
-          this.preview = { type: this.mode, color: this.colorName, x, y, w: 0, h: 0 };
-        }
-        return false;
-      },
-      pointerDragged(p) {
-        if (!this.preview) return false;
-        const [x, y] = this.point(p);
-        if (this.preview.type === "sketch") this.preview.points.push([x, y]);
-        else if (this.preview.type !== "text") {
-          this.preview.w = x - this.preview.x;
-          this.preview.h = y - this.preview.y;
-        }
-        return false;
-      },
-      pointerReleased() {
-        if (this.preview && this.preview.type !== "sketch" && this.preview.type !== "text") {
-          this.shapes.push(this.preview);
-        }
-        this.preview = null;
-        return false;
-      },
-      setMode(mode) {
-        this.mode = mode;
-        this.preview = null;
-      },
-      setColor(colorName) {
-        this.colorName = colorName;
-      },
-      keyPressed(p) {
-        const key = String(p.key || "").toLowerCase();
-        if (key === "s" || key === "r" || key === "c" || key === "t") {
-          this.setMode({ s: "sketch", r: "rect", c: "circle", t: "text" }[key]);
+        },
+        pointerDragged(p) {
+          if (this.palettePress || !this.preview) return false;
+          const [x, y] = this.point(p);
+          if (this.preview.type === "sketch") this.preview.points.push([x, y]);
+          else if (this.preview.type === "circle") this.preview.radius = Math.hypot(x - this.preview.x, y - this.preview.y);
+          else if (this.preview.type !== "text") {
+            this.preview.w = x - this.preview.x;
+            this.preview.h = y - this.preview.y;
+          }
+          this.refreshPreview();
           return false;
-        }
-        if (this.mode === "text" && this.preview) {
-          if (p.keyCode === p.ENTER || p.keyCode === p.RETURN) {
-            if (this.preview.text) this.shapes.push(this.preview);
+        },
+        pointerReleased() {
+          if (this.palettePress) {
+            this.palettePress = false;
+            return false;
+          }
+          if (this.preview && this.preview.type !== "text") {
+            renderDrawingItem(this.drawing, this.preview);
             this.preview = null;
-          } else if (p.keyCode === p.BACKSPACE) {
-            this.preview.text = this.preview.text.slice(0, -1);
-          } else if (p.key && p.key.length === 1) {
-            this.preview.text += p.key;
+            this.refreshPreview();
           }
           return false;
+        },
+        setMode(mode) {
+          this.mode = mode;
+          this.preview = null;
+          textInput.disabled = true;
+          textInput.value = "";
+          this.refreshPreview();
+        },
+        keyPressed(p) {
+          const key = String(p.key || "").toLowerCase();
+          if (this.mode === "text" && this.preview) {
+            if (p.keyCode === p.ENTER || p.keyCode === p.RETURN) {
+              this.finishText();
+            } else if (p.keyCode === p.BACKSPACE || p.keyCode === p.DELETE) {
+              this.preview.text = this.preview.text.slice(0, -1);
+            } else if (p.key && p.key.length === 1) {
+              this.preview.text += p.key;
+            }
+            textInput.value = this.preview?.text || "";
+            this.refreshPreview();
+            return false;
+          }
+          if (key === "s" || key === "r" || key === "c" || key === "t") {
+            this.setMode({ s: "sketch", r: "rect", c: "circle", t: "text" }[key]);
+            return false;
+          }
+          return undefined;
+        },
+        sync(_instance, card) {
+          card.querySelectorAll("button[data-demo-mode]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.demoMode === this.mode));
+          });
+          card.querySelectorAll("button[data-demo-color]").forEach((button) => {
+            button.setAttribute("aria-pressed", String(button.dataset.demoColor === this.colorName));
+          });
+        },
+      };
+      textInput.addEventListener("input", () => {
+        if (state.preview?.type !== "text") return;
+        state.preview.text = textInput.value;
+        state.refreshPreview();
+        p.redraw();
+      });
+      textInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          state.finishText();
+          p.redraw();
         }
-        return undefined;
-      },
-      sync(_instance, card) {
-        card.querySelectorAll("button[data-demo-mode]").forEach((button) => {
-          button.setAttribute("aria-pressed", String(button.dataset.demoMode === this.mode));
-        });
-        card.querySelectorAll("button[data-demo-color]").forEach((button) => {
-          button.setAttribute("aria-pressed", String(button.dataset.demoColor === this.colorName));
-        });
-      },
-    }),
+      });
+      return state;
+    },
   });
 
   function makeStar(p, x, y) {
