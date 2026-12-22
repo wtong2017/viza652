@@ -64,10 +64,12 @@
       <div class="demo-grid">
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 1</span><h3>Sorting squares</h3></div>
-          <div class="demo-canvas" id="demo-sorting"></div>
-          <p class="demo-card-hint" id="sorting-hint">Step through adjacent comparisons as the squares move into ascending order.</p>
-          <label for="sorting-control">Sort steps <output id="sorting-value" for="sorting-control">0 / 10</output></label>
-          <input id="sorting-control" type="range" min="0" max="10" value="0" step="1">
+          <div class="demo-canvas" id="demo-sorting" data-aspect="screen"></div>
+          <p class="demo-card-hint" id="sorting-hint">Enter two sizes, or three for the advanced version. Squares share a baseline and are evenly spaced from smallest to largest.</p>
+          <label for="sorting-sizes">Square sizes (space-separated)</label>
+          <input id="sorting-sizes" type="text" value="2 1" autocomplete="off" aria-describedby="sorting-hint sorting-status">
+          <p class="demo-input-status" id="sorting-status" role="status" aria-live="polite"></p>
+          <p class="demo-card-hint">The canvas scales the 70%-of-screen window to fit this card; the vertical frame runs from 0 to 10.</p>
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 2</span><h3>Regular polygons</h3></div>
@@ -168,6 +170,6 @@
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
   <script src="calendar.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js" defer></script>
-  <script src="demos.js?v=pointer-fix" defer></script>
+  <script src="demos.js?v=square-layout" defer></script>
 </body>
 </html>

@@ -20,6 +20,16 @@
     let state;
     let mounted = false;
     const pendingControls = new Map();
+    const logicalHeight = () => {
+      if (host.dataset.aspect === "screen") {
+        const height = 300 * window.screen.height / window.screen.width;
+        host.style.aspectRatio = `${window.screen.width} / ${window.screen.height}`;
+        return height;
+      }
+      return host.dataset.aspect === "square" ? 300
+        : host.dataset.aspect === "wide" ? 200 : 180;
+    };
+    logicalHeight();
 
     const readValue = (controlId) => {
       const control = card.querySelector(`#${controlId}`);
@@ -51,10 +61,9 @@
       mounted = true;
       instance = new window.p5((p) => {
         p.setup = () => {
-          const logicalHeight = host.dataset.aspect === "square" ? 300
-            : host.dataset.aspect === "wide" ? 200 : 180;
+          const heightUnits = logicalHeight();
           const width = Math.max(220, Math.floor(host.clientWidth));
-          const height = Math.round(width * logicalHeight / 300);
+          const height = Math.round(width * heightUnits / 300);
           p.createCanvas(width, height);
           p.pixelDensity(1);
           p.noSmooth();
@@ -81,18 +90,16 @@
           if (state?.background) p.background(...state.background);
           else p.background(...colors.paper);
           p.push();
-          const logicalHeight = host.dataset.aspect === "square" ? 300
-            : host.dataset.aspect === "wide" ? 200 : 180;
-          p.scale(p.width / 300, p.height / logicalHeight);
+          const heightUnits = logicalHeight();
+          p.scale(p.width / 300, p.height / heightUnits);
           draw(p, primary ? Number(primary.value) : undefined, state, readValue);
           p.pop();
           state?.afterDraw?.(p, sync);
         };
         p.windowResized = () => {
-          const logicalHeight = host.dataset.aspect === "square" ? 300
-            : host.dataset.aspect === "wide" ? 200 : 180;
+          const heightUnits = logicalHeight();
           const width = Math.max(220, Math.floor(host.clientWidth));
-          const height = Math.round(width * logicalHeight / 300);
+          const height = Math.round(width * heightUnits / 300);
           p.resizeCanvas(width, height);
           p.redraw();
         };
@@ -155,7 +162,7 @@
       mount();
     }
 
-    card.querySelectorAll('input[type="range"], select').forEach((control) => {
+    card.querySelectorAll('input[type="range"], input[type="text"], select').forEach((control) => {
       const handleChange = () => {
         if (state) {
           state.controlChanged?.(control, instance, sync);
@@ -244,48 +251,52 @@
     };
   }
 
-  const sizes = [5, 2, 4, 1, 3];
-  const bubbleSteps = [];
-  for (let end = sizes.length - 1; end > 0; end -= 1) {
-    for (let index = 0; index < end; index += 1) {
-      bubbleSteps.push([index, index + 1]);
+  makeDemo("demo-sorting", (p, _value, state) => {
+    const height = 300 * window.screen.height / window.screen.width;
+    const unit = height / 10;
+    const input = state.input.value.trim();
+    const parts = input ? input.split(/\s+/) : [];
+    const sizes = parts.map(Number);
+    const total = sizes.reduce((sum, size) => sum + size, 0);
+    if ((sizes.length !== 2 && sizes.length !== 3) || sizes.some(size => !Number.isFinite(size) || size <= 0)) {
+      state.input.setAttribute("aria-invalid", "true");
+      state.status.textContent = "Enter two or three positive sizes separated by spaces.";
+      return;
     }
-  }
-  const bubbleStates = [sizes.slice()];
-  const sortedSizes = sizes.slice();
-  bubbleSteps.forEach(([left, right]) => {
-    if (sortedSizes[left] > sortedSizes[right]) {
-      [sortedSizes[left], sortedSizes[right]] = [sortedSizes[right], sortedSizes[left]];
+    if (sizes.some(size => size > 10) || total >= 300 / unit) {
+      state.input.setAttribute("aria-invalid", "true");
+      state.status.textContent = `Sizes must fit: each at most 10, with a total less than ${(300 / unit).toFixed(2)}.`;
+      return;
     }
-    bubbleStates.push(sortedSizes.slice());
-  });
-
-  makeDemo("demo-sorting", (p, step) => {
-    const state = bubbleStates[Math.min(step, bubbleStates.length - 1)];
-    const compared = bubbleSteps[step] || [];
-    const unit = 11;
-    let x = 28;
+    state.input.setAttribute("aria-invalid", "false");
+    for (let i = 1; i < sizes.length; i += 1) {
+      const current = sizes[i];
+      let j = i - 1;
+      while (j >= 0 && sizes[j] > current) {
+        sizes[j + 1] = sizes[j];
+        j -= 1;
+      }
+      sizes[j + 1] = current;
+    }
+    state.status.textContent = `Sizes, left to right: ${sizes.join(", ")}.`;
+    const gap = (300 - total * unit) / (sizes.length + 1);
+    const baseline = (height + sizes[sizes.length - 1] * unit) / 2;
+    let x = gap;
     p.noFill();
-    p.textAlign(p.CENTER, p.CENTER);
-    p.textSize(10);
-    state.forEach((side, index) => {
-      const width = side * unit;
-      p.stroke(...(compared.includes(index) ? colors.amber : colors.ink));
-      p.strokeWeight(compared.includes(index) ? 2 : 1.5);
-      p.noFill();
-      p.rect(x, 148 - width, width, width);
-      p.noStroke();
-      p.fill(...colors.ink);
-      p.text(String(side), x + width / 2, 161);
-      x += width + 10;
+    p.stroke(...colors.amber);
+    p.strokeWeight(1.5);
+    sizes.forEach((size) => {
+      const side = size * unit;
+      p.rect(x, baseline - side, side, side);
+      x += side + gap;
     });
-    p.stroke(130);
-    p.line(20, 148, 280, 148);
-    p.noStroke();
   }, {
-    primary: "sorting-control",
-    label: "Bubble sort represented by ascending outlined squares",
-    format: (step) => `${step} / ${bubbleSteps.length}`,
+    label: "Squares arranged from smallest to largest on a shared baseline",
+    setup: (_p, card) => ({
+      input: card.querySelector("#sorting-sizes"),
+      status: card.querySelector("#sorting-status"),
+      background: [255],
+    }),
   });
 
   makeDemo("demo-polygon", (p, sides, state) => {

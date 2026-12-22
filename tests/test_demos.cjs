@@ -34,12 +34,11 @@ class Element {
   querySelectorAll(selector) { return this.card?.querySelectorAll(selector) || []; }
 }
 
-function createHarness(reducedMotion = true, autoObserve = true) {
+function createHarness(reducedMotion = true, autoObserve = true, screen = { width: 1600, height: 900 }) {
   const allElements = new Map();
   const hosts = new Map();
   const cards = new Map();
   const ranges = {
-    sorting: ["sorting-control", 0, 10, 0],
     polygon: ["polygon-control", 5, 3, 12],
     transform: ["transform-control", 40, 0, 40],
     procedural: ["procedural-control", 40, 0, 40],
@@ -61,7 +60,7 @@ function createHarness(reducedMotion = true, autoObserve = true) {
     curve: ["add-example-curve", "reset-curve"],
   };
   const values = {
-    sorting: "0", polygon: "5", transform: "40", blobs: "0",
+    polygon: "5", transform: "40", blobs: "0",
     procedural: "40", color: "0", filter: "4",
   };
 
@@ -69,7 +68,7 @@ function createHarness(reducedMotion = true, autoObserve = true) {
     const host = new Element(`demo-${name}`);
     const card = new Element(`${name}-card`);
     host.card = card;
-    host.dataset.aspect = ["transform", "blobs", "procedural"].includes(name) ? "square"
+    host.dataset.aspect = name === "sorting" ? "screen" : ["transform", "blobs", "procedural"].includes(name) ? "square"
       : name === "filter" ? "wide" : "";
     hosts.set(host.id, host);
     cards.set(name, card);
@@ -95,6 +94,13 @@ function createHarness(reducedMotion = true, autoObserve = true) {
     if (name === "blobs") {
       const output = new Element("blobs-value");
       outputs.set("blobs-value", output);
+    }
+    if (name === "sorting") {
+      const input = new Element("sorting-sizes", "2 1");
+      input.type = "text";
+      controls.set(input.id, input);
+      allElements.set(input.id, input);
+      outputs.set("sorting-status", new Element("sorting-status"));
     }
     Object.entries(extraSelects[name] || {}).forEach(([id, value]) => {
       const select = new Element(id, value);
@@ -127,13 +133,13 @@ function createHarness(reducedMotion = true, autoObserve = true) {
       if (outputMatch) return outputs.get(outputMatch[1]) || null;
       const actionMatch = selector.match(/^\[data-demo-action="(.+)"\]$/);
       if (actionMatch) return buttons.find(button => button.dataset.demoAction === actionMatch[1]) || null;
-      if (selector === 'input[type="range"]') return controls.values().next().value || null;
+      if (selector === 'input[type="range"]') return [...controls.values()].find(control => control.type === "range") || null;
       return null;
     };
     card.querySelectorAll = selector => {
-      if (selector === 'input[type="range"]') return [...controls.values()];
+      if (selector === 'input[type="range"]') return [...controls.values()].filter(control => control.type === "range");
       if (selector === "select") return [...selects.values()];
-      if (selector === 'input[type="range"], select') return [...controls.values(), ...selects.values()];
+      if (selector === 'input[type="range"], input[type="text"], select') return [...controls.values(), ...selects.values()];
       if (selector === "button[data-demo-mode]") return buttons.filter(button => button.dataset.demoMode);
       if (selector === "button[data-demo-color]") return buttons.filter(button => button.dataset.demoColor);
       if (selector === "button[data-demo-action]") return buttons.filter(button => button.dataset.demoAction);
@@ -234,6 +240,7 @@ function createHarness(reducedMotion = true, autoObserve = true) {
   };
   const window = {
     p5: P5,
+    screen,
     matchMedia: () => ({ matches: reducedMotion }),
     IntersectionObserver: Observer,
   };
@@ -248,7 +255,7 @@ function createHarness(reducedMotion = true, autoObserve = true) {
 test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=pointer-fix"/);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=square-layout"/);
   assert.doesNotMatch(html, /<svg id="demo-/);
   assert.doesNotMatch(html, /\/Challenges\/Challenge/);
 
@@ -278,12 +285,6 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
       control.dispatchEvent(new Event("input"));
       return cards.get(name).querySelector(`output[for="${name}-control"]`).textContent;
     };
-
-    const sorting = instances[0];
-    assert.equal(setRange("sorting", 0), "0 / 10");
-    const beforeSquares = sorting.rects.slice(-5);
-    assert.equal(setRange("sorting", 10), "10 / 10");
-    assert.notDeepEqual(sorting.rects.slice(-5), beforeSquares);
 
     const polygon = instances[1];
     setRange("polygon", 3);
@@ -456,6 +457,56 @@ test("a control changed before its lazy canvas mounts retains its value", async 
   assert.equal(control.value, "3");
   assert.equal(harness.cards.get("filter").output.textContent, "3 / 4");
   assert.equal(harness.instances[0].looping, false);
+  const sizes = harness.controls.get("sorting-sizes");
+  sizes.value = "5 3";
+  sizes.dispatchEvent(new Event("input"));
+  assert.equal(harness.cards.get("sorting").querySelector("#sorting-status").textContent, "Sizes, left to right: 3, 5.");
+});
+
+test("square inputs produce ordered, evenly spaced squares on a centered baseline", async () => {
+  const harness = await createHarness();
+  const p = harness.instances[0];
+  const input = harness.controls.get("sorting-sizes");
+  const status = harness.cards.get("sorting").querySelector("#sorting-status");
+  const check = (text, sizes) => {
+    input.value = text;
+    const start = p.rects.length;
+    input.dispatchEvent(new Event("input"));
+    const squares = p.rects.slice(start);
+    assert.equal(squares.length, sizes.length);
+    const height = 300 * 900 / 1600;
+    const unit = height / 10;
+    const gap = (300 - sizes.reduce((sum, size) => sum + size, 0) * unit) / (sizes.length + 1);
+    let x = gap;
+    for (let i = 0; i < sizes.length; i += 1) {
+      const [left, top, width, squareHeight] = squares[i];
+      assert.ok(Math.abs(left - x) < 1e-8);
+      assert.ok(Math.abs(width - sizes[i] * unit) < 1e-8);
+      assert.equal(width, squareHeight);
+      assert.ok(Math.abs(top + width - (height + sizes.at(-1) * unit) / 2) < 1e-8);
+      x += width + gap;
+    }
+    assert.ok(Math.abs(300 - x) < 1e-8);
+    assert.equal(status.textContent, `Sizes, left to right: ${sizes.join(", ")}.`);
+  };
+  check("5 3", [3, 5]);
+  check("5 2 3", [2, 3, 5]);
+  check("2 2", [2, 2]);
+  for (const text of ["", "1", "1 2 3 4", "1 -2", "1 nope", "10 10", "11 1"]) {
+    const count = p.rects.length;
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+    assert.equal(p.rects.length, count, text);
+    assert.match(status.textContent, /Enter|fit/);
+  }
+  const portrait = await createHarness(true, true, { width: 390, height: 844 });
+  const portraitInput = portrait.controls.get("sorting-sizes");
+  portraitInput.value = "5 3";
+  portraitInput.dispatchEvent(new Event("input"));
+  assert.match(portrait.cards.get("sorting").querySelector("#sorting-status").textContent, /fit/);
+  portraitInput.value = "2 1";
+  portraitInput.dispatchEvent(new Event("input"));
+  assert.equal(portrait.cards.get("sorting").querySelector("#sorting-status").textContent, "Sizes, left to right: 1, 2.");
 });
 
 test("canvas pointer handlers never cancel slider or other canvas interactions", async () => {
@@ -463,7 +514,7 @@ test("canvas pointer handlers never cancel slider or other canvas interactions",
   const drawing = instances[3];
   const orbit = instances[4];
   const blobs = instances[5];
-  const slider = controls.get("sorting-control");
+  const slider = controls.get("polygon-control");
   for (const p of instances) {
     assert.equal(p.mousePressed({ target: slider }), true, "slider presses retain native behavior");
     assert.equal(p.mouseDragged(), true, "slider drags retain native behavior");

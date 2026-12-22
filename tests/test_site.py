@@ -77,7 +77,8 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(re.findall(r"<span>Challenge (\d+)</span>", self.page),
                          [str(number) for number in range(1, 11)])
         self.assertEqual(len(re.findall(r'<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-', self.page)), 10)
-        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 6)
+        self.assertEqual(len(re.findall(r'<input id="[^"]+-control" type="range"', self.page)), 5)
+        self.assertIn('id="sorting-sizes" type="text"', self.page)
         for control in ("polygon-mode", "polygon-colors", "procedural-points"):
             with self.subTest(control=control):
                 self.assertIn(f'id="{control}"', self.page)
@@ -87,14 +88,14 @@ class SiteTest(unittest.TestCase):
         self.assertFalse(any("/Challenges/" in link for link in self.site.links))
         self.assertNotIn("Challenge materials", self.page)
         self.assertIn("https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js", self.page)
-        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js?v=pointer-fix"'))
+        self.assertLess(self.page.index("p5.min.js"), self.page.index('src="demos.js?v=square-layout"'))
         self.assertNotIn("<svg id=\"demo-", self.page)
         self.assertNotIn("calendar-topic-note", self.page)
         self.assertNotIn("Suggested topic", self.page)
 
     def test_examples_are_source_grounded_and_do_not_claim_solution_status(self):
         demos = (ROOT / "demos.js").read_text(encoding="utf-8")
-        for marker in ("bubbleSteps", "starPoints", "Math.exp(2 * (1 - Math.hypot(dx, dy) / radius))",
+        for marker in ("starPoints", "Math.exp(2 * (1 - Math.hypot(dx, dy) / radius))",
                        "maxThreshold * (1 - state.step / 20)", "rgbToHsv",
                        "weights = [1, 6, 15, 20, 15, 6, 1]", "IntersectionObserver",
                        "orbit - radius * 2 + orbit / 5", "[100, 100, 50]", "[450, 400, 200]",

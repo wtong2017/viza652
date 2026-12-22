@@ -29,7 +29,9 @@ or solutions; the convolution demo uses VIST272's public `small-toys.png`
 sample for the shared assignment. Sliders,
 selects, tool buttons, pointer/touch gestures, and keyboard shortcuts are
 available as appropriate to each sketch. Canvases resize with their cards, and
-the animated examples respect reduced-motion preferences. The polygon slider
+the animated examples respect reduced-motion preferences. The square example
+takes two or three space-separated positive sizes and scales the screen-shaped
+window into its card; values must fit the frame. The polygon slider
 and orientation selector update an outline preview before adding a polygon.
 Adjusting the color or filter slider pauses its automatic sequence. Challenges 5
 (stars and planets), 6 (implicit fields), and 10 (convolution) share their
