@@ -81,9 +81,6 @@ h2 { margin-bottom: 0; font: 500 clamp(38px, 4vw, 53px)/1.12 var(--display); let
 .demo-button-row button { min-height: 31px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); cursor: pointer; font: inherit; font-size: 10px; }
 .demo-button-row button[aria-pressed="true"] { border-color: var(--maroon); background: #f7f0f0; color: var(--maroon); font-weight: 700; }
 .demo-button-row button:hover { border-color: var(--maroon); }
-.demo-button-row.demo-color-row button { width: 28px; min-height: 28px; padding: 0; border-radius: 50%; }
-.demo-color-row button[data-demo-color="red"] { background: #f00; }.demo-color-row button[data-demo-color="green"] { background: #0f0; }.demo-color-row button[data-demo-color="blue"] { background: #00f; }.demo-color-row button[data-demo-color="black"] { background: #000; }
-.demo-button-row.demo-color-row button[aria-pressed="true"] { outline: 2px solid var(--amber); outline-offset: 2px; }
 .demo-action { align-self: flex-start; min-height: 31px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); cursor: pointer; font: inherit; font-size: 10px; }
 .demo-action:hover { border-color: var(--maroon); }.demo-action:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
 .schedule-section { padding: 67px 18px 30px; }.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 38px; margin-bottom: 35px; }.section-heading h2 { margin-top: 21px; }.section-heading > p { max-width: 340px; margin: 0 0 5px; color: var(--muted); font-size: 13px; }

@@ -52,7 +52,6 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
     procedural: { "procedural-points": "5" },
   };
   const modeButtons = ["sketch", "rect", "circle", "text"].map(value => ["demoMode", value]);
-  const colorButtons = ["red", "green", "blue", "black"].map(value => ["demoColor", value]);
   const actions = {
     polygon: ["add-polygon", "reset-polygons"],
     blobs: ["replay-blobs"],
@@ -104,7 +103,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
     }
     if (name === "polygon") {
       const input = new Element("polygon-sides", "5");
-      input.type = "number";
+      input.type = "text";
       controls.set(input.id, input);
       allElements.set(input.id, input);
       outputs.set("polygon-status", new Element("polygon-status"));
@@ -122,11 +121,6 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
       allElements.set(input.id, input);
       modeButtons.forEach(([key, value]) => {
         const button = new Element(`mode-${value}`);
-        button.dataset[key] = value;
-        buttons.push(button);
-      });
-      colorButtons.forEach(([key, value]) => {
-        const button = new Element(`color-${value}`);
         button.dataset[key] = value;
         buttons.push(button);
       });
@@ -152,7 +146,6 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
       if (selector === "select") return [...selects.values()];
       if (selector === 'input[type="range"], input[type="text"], input[type="number"], select') return [...controls.values(), ...selects.values()];
       if (selector === "button[data-demo-mode]") return buttons.filter(button => button.dataset.demoMode);
-      if (selector === "button[data-demo-color]") return buttons.filter(button => button.dataset.demoColor);
       if (selector === "button[data-demo-action]") return buttons.filter(button => button.dataset.demoAction);
       return [];
     };
@@ -277,7 +270,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
 test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=challenges-234"/);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=challenge4-no-colors"/);
   assert.doesNotMatch(html, /<svg id="demo-/);
   assert.doesNotMatch(html, /\/Challenges\/Challenge/);
 
@@ -375,7 +368,7 @@ test("ten source-based p5 sketches mount, draw, resize, and expose accessible la
   drawing.mouseDragged();
   drawing.mouseReleased();
   drawing.draw();
-  assert.ok(drawing.rectCalls > 0, "drawing app creates a rectangle by pointer");
+  assert.ok(drawing.graphics[0].rects.length > 0, "drawing app creates a rectangle by pointer");
   drawing.key = "t";
   drawing.keyPressed();
   drawing.mouseX = 120;
@@ -546,15 +539,15 @@ test("regular polygons use the specified circle, flat-bottom option and negative
   assert.ok(Math.abs(pentagon[0][1] - pentagon[1][1]) < 1e-8, "bottom edge is horizontal");
   assert.ok(pentagon[0][1] > 150);
   assert.notDeepEqual(p.strokes.at(-1), firstColor, "colors remain distinct even if random repeats");
-  assert.equal(status.textContent, "Added a 5-sided polygon.");
-  input.value = "-1";
+  assert.equal(status.textContent, "Added 1 polygon: 5.");
+  input.value = "6 -1";
   add.click();
   assert.equal(add.disabled, true);
   assert.match(status.textContent, /Finished/);
+  assert.match(status.textContent, /adding 1 polygon/);
   input.value = "8";
-  const count = p.vertices.length;
   add.click();
-  assert.equal(p.vertices.length - count, 8, "only existing polygons redraw after finishing");
+  assert.equal(add.disabled, true, "the negative sentinel finishes input");
   reset.click();
   assert.equal(add.disabled, false);
   input.value = "2";

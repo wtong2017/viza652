@@ -74,12 +74,12 @@
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 2</span><h3>Regular polygons</h3></div>
           <div class="demo-canvas demo-canvas-square" id="demo-polygon" data-aspect="square"></div>
-          <p class="demo-card-hint" id="polygon-hint">Add regular polygons by entering their number of sides. A negative number finishes the sequence.</p>
+          <p class="demo-card-hint" id="polygon-hint">Enter a space-separated list of side counts. A negative number finishes the sequence.</p>
           <div class="demo-form-row"><label for="polygon-mode">Orientation</label><select id="polygon-mode"><option value="1">Bottom vertex</option><option value="2">Flat bottom (advanced)</option></select></div>
-          <label for="polygon-sides">Number of sides</label>
-          <input id="polygon-sides" type="number" step="1" value="5" aria-describedby="polygon-hint polygon-status">
+          <label for="polygon-sides">Side counts</label>
+          <input id="polygon-sides" type="text" value="5 3 8" autocomplete="off" aria-describedby="polygon-hint polygon-status">
           <div class="demo-button-row"><button type="button" data-demo-action="add-polygon">Add polygon</button><button type="button" data-demo-action="reset-polygons">Reset</button></div>
-          <p class="demo-input-status" id="polygon-status" role="status" aria-live="polite">Enter a number of sides.</p>
+          <p class="demo-input-status" id="polygon-status" role="status" aria-live="polite">Enter a list of side counts.</p>
         </article>
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 3</span><h3>Procedural transforms</h3></div>
@@ -94,9 +94,6 @@
           <p class="demo-card-hint" id="drawing-hint">Choose a tool, then drag to sketch, set opposite rectangle corners, or set a circle's center and radius. S: sketch, R: rectangle, C: circle, T: text. For text, select a position, type below, and press Enter.</p>
           <div class="demo-button-row" role="group" aria-label="Drawing tools">
             <button type="button" data-demo-mode="sketch" aria-pressed="true">Sketch (S)</button><button type="button" data-demo-mode="rect" aria-pressed="false">Rectangle (R)</button><button type="button" data-demo-mode="circle" aria-pressed="false">Circle (C)</button><button type="button" data-demo-mode="text" aria-pressed="false">Text (T)</button>
-          </div>
-          <div class="demo-button-row demo-color-row" role="group" aria-label="Drawing colors">
-            <button type="button" data-demo-color="red" aria-label="Red" aria-pressed="false"></button><button type="button" data-demo-color="green" aria-label="Green" aria-pressed="false"></button><button type="button" data-demo-color="blue" aria-label="Blue" aria-pressed="false"></button><button type="button" data-demo-color="black" aria-label="Black" aria-pressed="true"></button>
           </div>
           <label for="drawing-text">Text annotation</label>
           <input id="drawing-text" type="text" placeholder="Select Text and click the canvas" disabled aria-describedby="drawing-hint">
@@ -172,6 +169,6 @@
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
   <script src="calendar.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js" defer></script>
-  <script src="demos.js?v=challenges-234" defer></script>
+  <script src="demos.js?v=challenge4-no-colors" defer></script>
 </body>
 </html>

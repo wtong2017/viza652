@@ -32,7 +32,7 @@ available as appropriate to each sketch. Canvases resize with their cards, and
 the animated examples respect reduced-motion preferences. The square example
 takes two or three space-separated positive sizes and scales the screen-shaped
 window into its card; values must fit the frame. The polygon example accepts
-successive side counts and offers the advanced flat-bottom orientation.
+space-separated side-count lists and offers the advanced flat-bottom orientation.
 The drawing example uses separate committed and preview layers for sketching,
 rectangles, center-and-radius circles, and text annotations.
 Adjusting the color or filter slider pauses its automatic sequence. Challenges 5

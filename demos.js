@@ -186,14 +186,6 @@
         instance?.redraw();
       });
     });
-    card.querySelectorAll("button[data-demo-color]").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (!state) return;
-        state.colorName = button.dataset.demoColor;
-        updatePressed("button[data-demo-color]", "demoColor", state.colorName);
-        instance?.redraw();
-      });
-    });
     card.querySelectorAll("button[data-demo-action]").forEach((button) => {
       button.addEventListener("click", () => {
         state?.action?.(button.dataset.demoAction, instance, sync);
@@ -336,34 +328,43 @@
             this.usedColors.clear();
             this.finished = false;
             add.disabled = false;
-            status.textContent = "Enter a number of sides.";
+            status.textContent = "Enter a list of side counts.";
             return;
           }
           if (action !== "add-polygon" || this.finished) return;
-          const sides = Number(input.value);
-          if (input.value.trim() === "" || !Number.isInteger(sides)) {
-            status.textContent = "Enter a whole number of sides.";
+          const tokens = input.value.trim().split(/[\s,]+/).filter(Boolean);
+          if (!tokens.length) {
+            status.textContent = "Enter a list of whole numbers.";
             return;
           }
-          if (sides < 0) {
-            this.finished = true;
-            add.disabled = true;
-            status.textContent = "Finished. Reset to start again.";
+          const values = tokens.map(Number);
+          if (values.some((value) => !Number.isInteger(value))) {
+            status.textContent = "Every entry must be a whole number.";
             return;
           }
-          if (sides < 3 || sides > 10000) {
-            status.textContent = "Enter 3 to 10000 sides, or a negative number to finish.";
-            return;
+          let added = 0;
+          for (const sides of values) {
+            if (sides < 0) {
+              this.finished = true;
+              add.disabled = true;
+              status.textContent = `Finished after adding ${added} polygon${added === 1 ? "" : "s"}. Reset to start again.`;
+              return;
+            }
+            if (sides < 3 || sides > 10000) {
+              status.textContent = `Invalid side count ${sides}. Use 3 to 10000, or a negative number to finish.`;
+              return;
+            }
+            let colorValue = Math.floor(p.random(16777216));
+            while (this.usedColors.has(colorValue)) colorValue = (colorValue + 1) % 16777216;
+            this.usedColors.add(colorValue);
+            this.polygons.push({
+              sides,
+              offset: Number(card.querySelector("#polygon-mode").value) === 1 ? 90 : 90 - 180 / sides,
+              color: p.color((colorValue >> 16) & 255, (colorValue >> 8) & 255, colorValue & 255),
+            });
+            added += 1;
           }
-          let colorValue = Math.floor(p.random(16777216));
-          while (this.usedColors.has(colorValue)) colorValue = (colorValue + 1) % 16777216;
-          this.usedColors.add(colorValue);
-          this.polygons.push({
-            sides,
-            offset: Number(card.querySelector("#polygon-mode").value) === 1 ? 90 : 90 - 180 / sides,
-            color: p.color((colorValue >> 16) & 255, (colorValue >> 8) & 255, colorValue & 255),
-          });
-          status.textContent = `Added a ${sides}-sided polygon.`;
+          status.textContent = `Added ${added} polygon${added === 1 ? "" : "s"}: ${values.join(", ")}.`;
         },
       };
     },
@@ -407,15 +408,10 @@
     setup: () => ({ background: [0.3 * 255, 0.5 * 255, 0.8 * 255] }),
   });
 
-  const drawingPalette = {
-    red: [255, 0, 0],
-    green: [0, 255, 0],
-    blue: [0, 0, 255],
-    black: [0, 0, 0],
-  };
+  const drawingColor = [0, 0, 0];
   function renderDrawingItem(layer, item) {
     layer.push();
-    layer.stroke(...drawingPalette[item.color]);
+    layer.stroke(...drawingColor);
     layer.strokeWeight(2);
     layer.noFill();
     if (item.type === "sketch") {
@@ -424,15 +420,15 @@
       }
     } else if (item.type === "rect") {
       layer.noStroke();
-      layer.fill(...drawingPalette[item.color]);
+      layer.fill(...drawingColor);
       layer.rect(item.x, item.y, item.w, item.h);
     } else if (item.type === "circle") {
       layer.noStroke();
-      layer.fill(...drawingPalette[item.color]);
+      layer.fill(...drawingColor);
       layer.circle(item.x, item.y, item.radius * 2);
     } else if (item.type === "text") {
       layer.noStroke();
-      layer.fill(...drawingPalette[item.color]);
+      layer.fill(...drawingColor);
       layer.textSize(14);
       layer.text(item.text, item.x, item.y);
     }
@@ -448,18 +444,7 @@
     p.textSize(9);
     p.fill(95);
     p.noStroke();
-    p.text(`Tool: ${state.mode}  ·  Color: ${state.colorName}`, 8, 12);
-    p.noStroke();
-    Object.entries(drawingPalette).forEach(([name, color], index) => {
-      p.fill(...color);
-      p.rect(273, 8 + index * 20, 14, 14);
-      if (name === state.colorName) {
-        p.noFill();
-        p.stroke(240, 165, 0);
-        p.rect(271, 6 + index * 20, 18, 18);
-        p.noStroke();
-      }
-    });
+    p.text(`Tool: ${state.mode}`, 8, 12);
     p.pop();
   }, {
     label: "Interactive sketch, rectangle, circle, and text drawing canvas",
@@ -473,9 +458,7 @@
         drawing,
         previewLayer,
         mode: "sketch",
-        colorName: "black",
         preview: null,
-        palettePress: false,
         refreshPreview() {
           this.previewLayer.clear();
           if (this.preview) renderDrawingItem(this.previewLayer, this.preview);
@@ -493,30 +476,23 @@
         },
         pointerPressed(p) {
           const [x, y] = this.point(p);
-          const index = Math.floor((y - 8) / 20);
-          this.palettePress = x >= 273 && x <= 287 && index >= 0 && index < 4 && (y - 8) % 20 < 14;
-          if (this.palettePress) {
-            this.colorName = Object.keys(drawingPalette)[index];
-            this.sync(p, card);
-            return false;
-          }
           if (this.mode === "sketch") {
-            this.preview = { type: "sketch", color: this.colorName, points: [[x, y]] };
+            this.preview = { type: "sketch", points: [[x, y]] };
           } else if (this.mode === "text") {
-            this.preview = { type: "text", color: this.colorName, x, y, text: "" };
+            this.preview = { type: "text", x, y, text: "" };
             textInput.value = "";
             textInput.disabled = false;
             textInput.focus();
           } else if (this.mode === "circle") {
-            this.preview = { type: "circle", color: this.colorName, x, y, radius: 0 };
+            this.preview = { type: "circle", x, y, radius: 0 };
           } else {
-            this.preview = { type: this.mode, color: this.colorName, x, y, w: 0, h: 0 };
+            this.preview = { type: this.mode, x, y, w: 0, h: 0 };
           }
           this.refreshPreview();
           return false;
         },
         pointerDragged(p) {
-          if (this.palettePress || !this.preview) return false;
+          if (!this.preview) return false;
           const [x, y] = this.point(p);
           if (this.preview.type === "sketch") this.preview.points.push([x, y]);
           else if (this.preview.type === "circle") this.preview.radius = Math.hypot(x - this.preview.x, y - this.preview.y);
@@ -528,10 +504,6 @@
           return false;
         },
         pointerReleased() {
-          if (this.palettePress) {
-            this.palettePress = false;
-            return false;
-          }
           if (this.preview && this.preview.type !== "text") {
             renderDrawingItem(this.drawing, this.preview);
             this.preview = null;
@@ -569,9 +541,6 @@
         sync(_instance, card) {
           card.querySelectorAll("button[data-demo-mode]").forEach((button) => {
             button.setAttribute("aria-pressed", String(button.dataset.demoMode === this.mode));
-          });
-          card.querySelectorAll("button[data-demo-color]").forEach((button) => {
-            button.setAttribute("aria-pressed", String(button.dataset.demoColor === this.colorName));
           });
         },
       };
