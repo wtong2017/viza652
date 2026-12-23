@@ -34,7 +34,8 @@ takes two or three space-separated positive sizes and scales the screen-shaped
 window into its card; values must fit the frame. The polygon example accepts
 space-separated side-count lists and offers the advanced flat-bottom orientation.
 The drawing example uses separate committed and preview layers for sketching,
-rectangles, center-and-radius circles, and text annotations.
+rectangles, center-and-radius circles, and text annotations. Its color picker
+sets the color of each new drawing or annotation.
 Adjusting the color or filter slider pauses its automatic sequence. Challenges 5
 (stars and planets), 6 (implicit fields), and 10 (convolution) share their
 assignment mechanics with VIST272 and follow the corresponding source

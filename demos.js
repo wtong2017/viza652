@@ -408,10 +408,9 @@
     setup: () => ({ background: [0.3 * 255, 0.5 * 255, 0.8 * 255] }),
   });
 
-  const drawingColor = [0, 0, 0];
   function renderDrawingItem(layer, item) {
     layer.push();
-    layer.stroke(...drawingColor);
+    layer.stroke(item.color);
     layer.strokeWeight(2);
     layer.noFill();
     if (item.type === "sketch") {
@@ -420,15 +419,15 @@
       }
     } else if (item.type === "rect") {
       layer.noStroke();
-      layer.fill(...drawingColor);
+      layer.fill(item.color);
       layer.rect(item.x, item.y, item.w, item.h);
     } else if (item.type === "circle") {
       layer.noStroke();
-      layer.fill(...drawingColor);
+      layer.fill(item.color);
       layer.circle(item.x, item.y, item.radius * 2);
     } else if (item.type === "text") {
       layer.noStroke();
-      layer.fill(...drawingColor);
+      layer.fill(item.color);
       layer.textSize(14);
       layer.text(item.text, item.x, item.y);
     }
@@ -454,6 +453,7 @@
       drawing.pixelDensity(1);
       previewLayer.pixelDensity(1);
       const textInput = card.querySelector("#drawing-text");
+      const colorInput = card.querySelector("#drawing-color");
       const state = {
         drawing,
         previewLayer,
@@ -476,17 +476,18 @@
         },
         pointerPressed(p) {
           const [x, y] = this.point(p);
+          const color = colorInput.value;
           if (this.mode === "sketch") {
-            this.preview = { type: "sketch", points: [[x, y]] };
+            this.preview = { type: "sketch", color, points: [[x, y]] };
           } else if (this.mode === "text") {
-            this.preview = { type: "text", x, y, text: "" };
+            this.preview = { type: "text", color, x, y, text: "" };
             textInput.value = "";
             textInput.disabled = false;
             textInput.focus();
           } else if (this.mode === "circle") {
-            this.preview = { type: "circle", x, y, radius: 0 };
+            this.preview = { type: "circle", color, x, y, radius: 0 };
           } else {
-            this.preview = { type: this.mode, x, y, w: 0, h: 0 };
+            this.preview = { type: this.mode, color, x, y, w: 0, h: 0 };
           }
           this.refreshPreview();
           return false;

@@ -75,6 +75,7 @@ h2 { margin-bottom: 0; font: 500 clamp(38px, 4vw, 53px)/1.12 var(--display); let
 .demo-canvas-square { aspect-ratio: 1; }.demo-canvas-wide { aspect-ratio: 3 / 2; }
 .demo-form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 9px; }
 .demo-form-row label { display: inline; }
+.demo-form-row input[type="color"] { width: 48px; height: 36px; margin: 0; padding: 2px; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
 .demo-form-row select { max-width: 62%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 3px; background: #fff; color: var(--ink); font: inherit; font-size: 11px; }
 .demo-form-row select:focus-visible, .demo-button-row button:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
 .demo-button-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 9px; }
