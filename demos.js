@@ -408,6 +408,14 @@
     setup: () => ({ background: [0.3 * 255, 0.5 * 255, 0.8 * 255] }),
   });
 
+  const drawingColors = [
+    { name: "red", value: "#ff0000" },
+    { name: "green", value: "#00ff00" },
+    { name: "blue", value: "#0000ff" },
+    { name: "black", value: "#000000" },
+  ];
+  const drawingPalette = { x: 265, y: 8, size: 25, gap: 5 };
+
   function renderDrawingItem(layer, item) {
     layer.push();
     layer.stroke(item.color);
@@ -443,7 +451,14 @@
     p.textSize(9);
     p.fill(95);
     p.noStroke();
-    p.text(`Tool: ${state.mode}`, 8, 12);
+    p.text(`Tool: ${state.mode} · Color: ${drawingColors[state.colorIndex].name}`, 8, 12);
+    drawingColors.forEach((color, index) => {
+      const y = drawingPalette.y + index * (drawingPalette.size + drawingPalette.gap);
+      p.fill(color.value);
+      p.stroke(index === state.colorIndex ? "#f0a500" : "#555555");
+      p.strokeWeight(index === state.colorIndex ? 3 : 1);
+      p.rect(drawingPalette.x, y, drawingPalette.size, drawingPalette.size);
+    });
     p.pop();
   }, {
     label: "Interactive sketch, rectangle, circle, and text drawing canvas",
@@ -453,12 +468,13 @@
       drawing.pixelDensity(1);
       previewLayer.pixelDensity(1);
       const textInput = card.querySelector("#drawing-text");
-      const colorInput = card.querySelector("#drawing-color");
       const state = {
         drawing,
         previewLayer,
         mode: "sketch",
+        colorIndex: 3,
         preview: null,
+        paletteGesture: false,
         refreshPreview() {
           this.previewLayer.clear();
           if (this.preview) renderDrawingItem(this.previewLayer, this.preview);
@@ -476,7 +492,18 @@
         },
         pointerPressed(p) {
           const [x, y] = this.point(p);
-          const color = colorInput.value;
+          if (x >= drawingPalette.x && x <= drawingPalette.x + drawingPalette.size &&
+              y >= drawingPalette.y && y < drawingPalette.y + drawingColors.length * (drawingPalette.size + drawingPalette.gap) - drawingPalette.gap) {
+            const relativeY = y - drawingPalette.y;
+            const index = Math.floor(relativeY / (drawingPalette.size + drawingPalette.gap));
+            this.paletteGesture = true;
+            if (relativeY % (drawingPalette.size + drawingPalette.gap) < drawingPalette.size) {
+              this.colorIndex = index;
+              this.sync(p, card);
+            }
+            return false;
+          }
+          const color = drawingColors[this.colorIndex].value;
           if (this.mode === "sketch") {
             this.preview = { type: "sketch", color, points: [[x, y]] };
           } else if (this.mode === "text") {
@@ -493,7 +520,7 @@
           return false;
         },
         pointerDragged(p) {
-          if (!this.preview) return false;
+          if (this.paletteGesture || !this.preview) return false;
           const [x, y] = this.point(p);
           if (this.preview.type === "sketch") this.preview.points.push([x, y]);
           else if (this.preview.type === "circle") this.preview.radius = Math.hypot(x - this.preview.x, y - this.preview.y);
@@ -505,6 +532,10 @@
           return false;
         },
         pointerReleased() {
+          if (this.paletteGesture) {
+            this.paletteGesture = false;
+            return false;
+          }
           if (this.preview && this.preview.type !== "text") {
             renderDrawingItem(this.drawing, this.preview);
             this.preview = null;
@@ -533,6 +564,10 @@
             this.refreshPreview();
             return false;
           }
+          if (["1", "2", "3", "4"].includes(key)) {
+            this.colorIndex = Number(key) - 1;
+            return false;
+          }
           if (key === "s" || key === "r" || key === "c" || key === "t") {
             this.setMode({ s: "sketch", r: "rect", c: "circle", t: "text" }[key]);
             return false;
@@ -540,6 +575,7 @@
           return undefined;
         },
         sync(_instance, card) {
+          card.querySelector("#drawing-color-status").textContent = `Drawing color: ${drawingColors[this.colorIndex].name}.`;
           card.querySelectorAll("button[data-demo-mode]").forEach((button) => {
             button.setAttribute("aria-pressed", String(button.dataset.demoMode === this.mode));
           });

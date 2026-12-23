@@ -119,10 +119,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
       input.type = "text";
       controls.set(input.id, input);
       allElements.set(input.id, input);
-      const color = new Element("drawing-color", "#000000");
-      color.type = "color";
-      controls.set(color.id, color);
-      allElements.set(color.id, color);
+      outputs.set("drawing-color-status", new Element("drawing-color-status"));
       modeButtons.forEach(([key, value]) => {
         const button = new Element(`mode-${value}`);
         button.dataset[key] = value;
@@ -275,7 +272,7 @@ function createHarness(reducedMotion = true, autoObserve = true, screen = { widt
 test("ten source-based p5 sketches mount, draw, resize, and expose accessible labels", async () => {
   const html = readFileSync(require.resolve("../index.html"), "utf8");
   assert.equal((html.match(/<div class="demo-canvas(?: demo-canvas-(?:square|wide))?" id="demo-/g) || []).length, 10);
-  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=drawing-color"/);
+  assert.match(html, /p5\.js\/1\.7\.0\/p5\.min\.js[\s\S]*src="demos\.js\?v=canvas-palette"/);
   assert.doesNotMatch(html, /<svg id="demo-/);
   assert.doesNotMatch(html, /\/Challenges\/Challenge/);
 
@@ -586,7 +583,12 @@ test("drawing modes preview and commit shapes and text using separate layers", a
   const p = instances[3];
   const card = cards.get("drawing");
   const [drawing, preview] = p.graphics;
-  const color = controls.get("drawing-color");
+  const status = card.querySelector("#drawing-color-status");
+  const selectColor = index => {
+    p.mouseX = 270; p.mouseY = 12 + index * 30;
+    p.mousePressed({ target: p.canvas });
+    p.mouseReleased();
+  };
   const mode = name => card.querySelectorAll("button[data-demo-mode]").find(button => button.dataset.demoMode === name).click();
   const gesture = (x, y, endX, endY) => {
     p.mouseX = x; p.mouseY = y;
@@ -601,14 +603,17 @@ test("drawing modes preview and commit shapes and text using separate layers", a
   assert.deepEqual(drawing.lines.at(-1), [20, 40, 50, 60]);
   assert.equal(drawing.strokes.at(-1), "#000000");
   mode("rect");
-  color.value = "#ff0000";
+  selectColor(0);
+  assert.equal(status.textContent, "Drawing color: red.");
   gesture(30, 50, 60, 80);
   assert.deepEqual(preview.rects.at(-1), [30, 50, 30, 30]);
   assert.equal(preview.fills.at(-1), "#ff0000");
-  color.value = "#00ff00";
   p.mouseReleased();
   assert.deepEqual(drawing.rects.at(-1), [30, 50, 30, 30]);
   assert.equal(drawing.fills.at(-1), "#ff0000", "shape retains its start color");
+  const before = drawing.rects.length;
+  selectColor(1);
+  assert.equal(drawing.rects.length, before, "palette clicks do not create shapes");
   mode("circle");
   gesture(50, 60, 80, 100);
   assert.deepEqual(preview.circles.at(-1), [50, 60, 100]);
@@ -616,7 +621,7 @@ test("drawing modes preview and commit shapes and text using separate layers", a
   assert.deepEqual(drawing.circles.at(-1), [50, 60, 100]);
   assert.equal(drawing.fills.at(-1), "#00ff00");
   mode("text");
-  color.value = "#0000ff";
+  selectColor(2);
   p.mouseX = 70; p.mouseY = 90;
   p.mousePressed({ target: p.canvas });
   p.mouseReleased();
@@ -634,6 +639,9 @@ test("drawing modes preview and commit shapes and text using separate layers", a
   assert.equal(drawing.fills.at(-1), "#0000ff");
   assert.equal(input.disabled, true);
   document.activeElement = p.canvas;
+  p.key = "4"; p.keyCode = 52;
+  p.keyPressed({});
+  assert.equal(status.textContent, "Drawing color: black.");
   p.key = "r"; p.keyCode = 82;
   p.keyPressed({});
   assert.equal(card.querySelectorAll("button[data-demo-mode]").find(button => button.dataset.demoMode === "rect").attributes["aria-pressed"], "true");

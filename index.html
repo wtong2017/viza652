@@ -91,11 +91,11 @@
         <article class="demo-card">
           <div class="demo-heading"><span>Challenge 4</span><h3>Drawing application</h3></div>
           <div class="demo-canvas" id="demo-drawing"></div>
-          <p class="demo-card-hint" id="drawing-hint">Choose a tool, then drag to sketch, set opposite rectangle corners, or set a circle's center and radius. S: sketch, R: rectangle, C: circle, T: text. For text, select a position, type below, and press Enter.</p>
+          <p class="demo-card-hint" id="drawing-hint">Choose a tool, then drag to sketch, set opposite rectangle corners, or set a circle's center and radius. Select a color from the blocks on the right of the canvas; with the canvas focused, use 1–4 for red, green, blue, or black. S: sketch, R: rectangle, C: circle, T: text. For text, select a position, type below, and press Enter.</p>
           <div class="demo-button-row" role="group" aria-label="Drawing tools">
             <button type="button" data-demo-mode="sketch" aria-pressed="true">Sketch (S)</button><button type="button" data-demo-mode="rect" aria-pressed="false">Rectangle (R)</button><button type="button" data-demo-mode="circle" aria-pressed="false">Circle (C)</button><button type="button" data-demo-mode="text" aria-pressed="false">Text (T)</button>
           </div>
-          <div class="demo-form-row"><label for="drawing-color">Drawing color</label><input id="drawing-color" type="color" value="#000000"></div>
+          <p class="demo-input-status" id="drawing-color-status" role="status" aria-live="polite">Drawing color: black.</p>
           <label for="drawing-text">Text annotation</label>
           <input id="drawing-text" type="text" placeholder="Select Text and click the canvas" disabled aria-describedby="drawing-hint">
         </article>
@@ -170,6 +170,6 @@
   <footer class="site-footer"><span>Texas A&amp;M University <span aria-hidden="true">·</span> VIZA 652</span><span>Computing for Visualization I</span><a href="#top">Back to top ↑</a></footer>
   <script src="calendar.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js" defer></script>
-  <script src="demos.js?v=drawing-color" defer></script>
+  <script src="demos.js?v=canvas-palette" defer></script>
 </body>
 </html>
